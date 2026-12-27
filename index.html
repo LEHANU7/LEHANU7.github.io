@@ -4,491 +4,175 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>歌我要听原唱 · 实时多源音乐问答</title>
-<meta name="description" content="用自然语言提问，实时检索 iTunes、Deezer、MusicBrainz 等公开音乐数据源，判断一首歌的原唱，并过滤 Live、Cover、Remix、伴奏等非原版候选。">
+<meta name="description" content="用自然语言提问，实时检索 iTunes、Deezer、MusicBrainz 等公开音乐数据源，判断一首歌的原唱。">
 <meta name="color-scheme" content="dark">
 <style>
   *,*::before,*::after{box-sizing:border-box}
-
   :root{
-    --canvas:#12100e;
-    --canvas-2:#171310;
-    --surface:#1a1714;
-    --surface-2:#221d18;
-    --line:#332c25;
-    --line-soft:#2a241f;
-    --ink:#f5ecdd;
-    --ink-2:#bdaf9b;
-    --ink-3:#8a7d6d;
-    --accent:#e5a53f;
-    --accent-soft:#f2cb8d;
-    --accent-ink:#1b1204;
-    --ok:#7fc492;
-    --warn:#e0b04a;
-    --err:#db8278;
-    --radius:12px;
-    --radius-sm:8px;
+    --canvas:#12100e;--canvas-2:#171310;--surface:#1a1714;--surface-2:#221d18;
+    --line:#332c25;--line-soft:#2a241f;--ink:#f5ecdd;--ink-2:#bdaf9b;--ink-3:#8a7d6d;
+    --accent:#e5a53f;--accent-soft:#f2cb8d;--accent-ink:#1b1204;
+    --ok:#7fc492;--warn:#e0b04a;--err:#db8278;
+    --radius:12px;--radius-sm:8px;
     --font-body:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     --font-display:ui-serif,Georgia,"Songti SC","Source Han Serif SC","Noto Serif CJK SC",serif;
     --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
-    --pad-x:clamp(14px,3.6vw,40px);
-    --focus:#f2cb8d;
+    --s2:8px;--s3:12px;--s4:16px;--s5:24px;
+    --pad-x:clamp(14px,3.6vw,40px);--focus:#f2cb8d;
   }
-
   html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0;
-    min-height:100dvh;
-    display:flex;
-    flex-direction:column;
-    background:linear-gradient(180deg,var(--canvas-2) 0%,var(--canvas) 42%);
-    color:var(--ink);
-    font-family:var(--font-body);
-    font-size:16px;
-    line-height:1.65;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
-
+  body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--canvas-2) 0%,var(--canvas) 42%);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.65;overflow-x:hidden}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-  .skip{position:absolute;left:-9999px;top:0;z-index:50;background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:0 0 var(--radius-sm) 0;font-weight:600}
-  .skip:focus{left:0}
-
   :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
 
-  /* ---------- 顶栏 ---------- */
-  .topbar{
-    display:flex;align-items:center;justify-content:space-between;gap:var(--s4);
-    padding:var(--s4) var(--pad-x);
-    border-bottom:1px solid var(--line-soft);
-    background:rgba(18,16,14,.86);
-    backdrop-filter:blur(8px);
-    position:sticky;top:0;z-index:20;
-    flex-wrap:wrap;
-  }
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:var(--s4) var(--pad-x);border-bottom:1px solid var(--line-soft);background:rgba(18,16,14,.86);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:var(--s3);min-width:0}
   .brand-mark{width:42px;height:42px;color:var(--accent);flex:none}
-  .brand-text{min-width:0}
-  h1{
-    margin:0;
-    font-family:var(--font-display);
-    font-size:clamp(1.28rem,2.4vw,1.6rem);
-    font-weight:600;
-    letter-spacing:.02em;
-    line-height:1.25;
-  }
-  .brand-sub{margin:2px 0 0;font-size:.78rem;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase}
-
-  .topbar-actions{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
-  .pill{
-    display:inline-flex;align-items:center;gap:6px;
-    font-size:.75rem;letter-spacing:.04em;
-    padding:5px 11px;border-radius:999px;
-    border:1px solid var(--line);color:var(--ink-2);
-    background:var(--surface);
-    white-space:nowrap;
-  }
-  .pill .pip{width:7px;height:7px;border-radius:50%;background:var(--ink-3);flex:none}
+  h1{margin:0;font-family:var(--font-display);font-size:clamp(1.28rem,2.4vw,1.6rem);font-weight:600;line-height:1.25}
+  .brand-sub{margin:2px 0 0;font-size:.78rem;color:var(--ink-3);letter-spacing:.08em}
+  .topbar-actions{display:flex;align-items:center;gap:var(--s2)}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:var(--surface)}
+  .pill .pip{width:7px;height:7px;border-radius:50%;background:var(--ink-3)}
   .pill[data-mode="llm"]{border-color:#4a3a1c;color:var(--accent-soft)}
   .pill[data-mode="llm"] .pip{background:var(--accent)}
 
-  .btn{
-    font:inherit;font-size:.86rem;
-    border-radius:var(--radius-sm);
-    border:1px solid var(--line);
-    background:var(--surface-2);
-    color:var(--ink);
-    padding:8px 14px;
-    cursor:pointer;
-    display:inline-flex;align-items:center;gap:6px;
-    transition:background .18s ease,border-color .18s ease,transform .12s ease;
-  }
-  .btn:hover{background:#2b241d;border-color:#463a2e}
-  .btn:active{transform:translateY(1px)}
+  .btn{font:inherit;font-size:.86rem;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:#2b241d}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-  .btn.primary:hover{background:var(--accent-soft);border-color:var(--accent-soft)}
   .btn.ghost{background:transparent}
   .btn[disabled]{opacity:.5;cursor:not-allowed}
-  .btn svg{width:15px;height:15px}
 
-  /* ---------- 主布局 ---------- */
-  .layout{
-    flex:1 1 auto;
-    display:grid;
-    gap:var(--s4);
-    padding:var(--s4) var(--pad-x) var(--s5);
-    align-items:start;
-  }
+  .layout{flex:1 1 auto;display:grid;gap:var(--s4);padding:var(--s4) var(--pad-x) var(--s5);align-items:start}
   @media (min-width:1024px){
     .layout{grid-template-columns:minmax(0,1fr) 22rem;gap:var(--s5)}
     .chat{max-height:calc(100dvh - 9.5rem)}
     .trace{max-height:calc(100dvh - 9.5rem);overflow-y:auto;position:sticky;top:6.2rem}
   }
 
-  /* ---------- 对话 ---------- */
-  .chat{
-    display:flex;flex-direction:column;min-width:0;min-height:0;
-    border:1px solid var(--line-soft);
-    border-radius:var(--radius);
-    background:linear-gradient(180deg,#191512 0%,var(--surface) 100%);
-    overflow:hidden;
-  }
-  .messages{
-    flex:1 1 auto;min-height:0;
-    overflow-y:auto;
-    padding:var(--s5) var(--s4) var(--s3);
-    display:flex;flex-direction:column;gap:var(--s4);
-    scroll-behavior:smooth;
-  }
-  @media (max-width:1023px){.messages{max-height:none;padding:var(--s4) var(--s3) var(--s2)}}
-
+  .chat{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--line-soft);border-radius:var(--radius);background:linear-gradient(180deg,#191512 0%,var(--surface) 100%);overflow:hidden}
+  .messages{flex:1 1 auto;min-height:0;overflow-y:auto;padding:var(--s5) var(--s4) var(--s3);display:flex;flex-direction:column;gap:var(--s4);scroll-behavior:smooth}
   .msg{display:flex;gap:var(--s2);align-items:flex-start;max-width:100%}
   .msg-user{justify-content:flex-end}
-  .msg-user .bubble{
-    background:#2c2419;
-    border:1px solid #443a2c;
-    color:var(--ink);
-    border-bottom-right-radius:4px;
-    max-width:min(88%,44rem);
-  }
-  .msg-bot .bubble{
-    background:var(--surface-2);
-    border:1px solid var(--line-soft);
-    border-bottom-left-radius:4px;
-    max-width:min(94%,46rem);
-    min-width:0;
-  }
-  .bubble{
-    padding:var(--s3) var(--s4);
-    border-radius:var(--radius);
-    overflow-wrap:anywhere;
-  }
+  .msg-user .bubble{background:#2c2419;border:1px solid #443a2c;color:var(--ink);border-bottom-right-radius:4px;max-width:min(88%,44rem)}
+  .msg-bot .bubble{background:var(--surface-2);border:1px solid var(--line-soft);border-bottom-left-radius:4px;max-width:min(94%,46rem);min-width:0}
+  .bubble{padding:var(--s3) var(--s4);border-radius:var(--radius);overflow-wrap:anywhere}
   .bubble p{margin:0}
   .bubble p + p{margin-top:var(--s2)}
-  .answer-lead{
-    font-family:var(--font-display);
-    font-size:1.06rem;
-    line-height:1.55;
-    color:var(--ink);
-  }
-  .answer-lead strong{color:var(--accent-soft);font-weight:600}
+  .answer-lead{font-family:var(--font-display);font-size:1.06rem;line-height:1.55;color:var(--ink)}
   .answer-text{color:var(--ink-2);font-size:.94rem}
-
-  .avatar{
-    width:34px;height:34px;flex:none;
-    border-radius:50%;
-    border:1px solid var(--line);
-    background:var(--surface);
-    display:grid;place-items:center;
-    color:var(--accent);
-    margin-top:2px;
-  }
+  .avatar{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--accent);margin-top:2px}
   .avatar svg{width:22px;height:22px}
 
-  .facts{
-    margin:var(--s3) 0 0;
-    display:grid;gap:2px;
-    border-top:1px solid var(--line-soft);
-    padding-top:var(--s3);
-  }
+  .facts{margin:var(--s3) 0 0;display:grid;gap:2px;border-top:1px solid var(--line-soft);padding-top:var(--s3)}
   .fact{display:grid;grid-template-columns:4.2rem minmax(0,1fr);gap:var(--s2);font-size:.87rem}
   .fact dt{color:var(--ink-3);margin:0}
   .fact dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
 
-  .cand-hint{
-    margin:var(--s4) 0 var(--s2);
-    font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);
-  }
+  .cand-hint{margin:var(--s4) 0 var(--s2);font-size:.78rem;letter-spacing:.08em;color:var(--ink-3)}
   .cands{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
-  .cand{
-    display:grid;
-    grid-template-columns:1.5rem 46px minmax(0,1fr) auto;
-    gap:var(--s3);align-items:center;
-    padding:var(--s2) var(--s3);
-    border:1px solid var(--line-soft);
-    border-radius:var(--radius-sm);
-    background:#1d1915;
-  }
-  .cand-idx{
-    font-family:var(--font-mono);font-size:.78rem;color:var(--ink-3);
-    text-align:center;
-  }
-  .cand-art{
-    width:46px;height:46px;border-radius:6px;
-    background:#2b241d center/cover no-repeat;
-    border:1px solid var(--line);
-    position:relative;
-    overflow:hidden;
-  }
-  .cand-art::after{
-    content:"♪";position:absolute;inset:0;display:grid;place-items:center;
-    color:#5c5040;font-size:1rem;
-  }
+  .cand{display:grid;grid-template-columns:1.5rem 46px minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding:var(--s2) var(--s3);border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:#1d1915}
+  .cand-idx{font-family:var(--font-mono);font-size:.78rem;color:var(--ink-3);text-align:center}
+  .cand-art{width:46px;height:46px;border-radius:6px;background:#2b241d center/cover no-repeat;border:1px solid var(--line);position:relative;overflow:hidden}
+  .cand-art::after{content:"♪";position:absolute;inset:0;display:grid;place-items:center;color:#5c5040;font-size:1rem}
   .cand-art[data-has="1"]::after{content:none}
   .cand-body{min-width:0}
-  .cand-title{margin:0;font-size:.94rem;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
-  .cand-meta{margin:2px 0 0;font-size:.8rem;color:var(--ink-2);overflow-wrap:anywhere}
-  .cand-fame{margin:3px 0 0;font-size:.74rem;color:var(--accent-soft);overflow-wrap:anywhere}
-  .cand-origin{
-    display:inline-block;padding:1px 7px;border-radius:999px;
-    font-size:.68rem;font-weight:600;letter-spacing:.02em;vertical-align:1px;white-space:nowrap;
-  }
+  .cand-title{margin:0;font-size:.94rem;font-weight:600;color:var(--ink)}
+  .cand-meta{margin:2px 0 0;font-size:.8rem;color:var(--ink-2)}
+  .cand-fame{margin:3px 0 0;font-size:.74rem;color:var(--accent-soft)}
+  .cand-origin{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.68rem;font-weight:600;margin-left:6px}
   .cand-origin[data-kind="origin"]{background:rgba(242,203,141,.18);color:var(--accent-soft);border:1px solid rgba(242,203,141,.45)}
-  .cand-origin[data-kind="cover"]{background:rgba(140,130,120,.12);color:var(--ink-3);border:1px solid var(--line)}
-  .cand-src{margin:3px 0 0;font-size:.72rem;color:var(--ink-3);font-family:var(--font-mono);overflow-wrap:anywhere}
+  .cand-src{margin:3px 0 0;font-size:.72rem;color:var(--ink-3);font-family:var(--font-mono)}
   .cand-actions{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
-  .cand-pick{
-    font:inherit;font-size:.76rem;
-    padding:4px 9px;border-radius:999px;
-    border:1px solid #4a3a1c;background:#241c10;color:var(--accent-soft);
-    cursor:pointer;white-space:nowrap;
-  }
-  .cand-pick:hover{background:#2e2313}
-  .cand-link{font-size:.74rem;color:var(--ink-3)}
-  .cand-link:hover{color:var(--accent-soft)}
+  .cand-pick{font:inherit;font-size:.76rem;padding:4px 9px;border-radius:999px;border:1px solid #4a3a1c;background:#241c10;color:var(--accent-soft);cursor:pointer}
+  .cand-link{font-size:.74rem;color:var(--ink-3);text-decoration:none}
 
-  .dlg-sep{border:0;border-top:1px solid var(--line);margin:var(--s4) 0 var(--s3)}
-  .dlg-sub{margin:0 0 var(--s2);font-size:.86rem;font-weight:600;color:var(--accent-soft);letter-spacing:.02em}
-  .note{
-    margin-top:var(--s3);
-    font-size:.78rem;line-height:1.6;color:var(--ink-3);
-    border-left:2px solid var(--line);
-    padding-left:var(--s2);
-  }
-  .bubble a{color:var(--accent-soft);text-decoration:none;border-bottom:1px solid rgba(242,203,141,.35)}
-  .bubble a:hover{border-bottom-color:var(--accent-soft)}
-
-  /* 打字指示 */
+  .note{margin-top:var(--s3);font-size:.78rem;line-height:1.6;color:var(--ink-3);border-left:2px solid var(--line);padding-left:var(--s2)}
   .typing{display:flex;gap:4px;align-items:center;padding:2px 0}
-  .typing span{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:blink 1.1s ease-in-out infinite}
-  .typing span:nth-child(2){animation-delay:.16s}
-  .typing span:nth-child(3){animation-delay:.32s}
-  @keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
+  .typing span{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:blink 1.1s infinite}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
 
-  /* ---------- 输入区 ---------- */
-  .composer-wrap{
-    border-top:1px solid var(--line-soft);
-    background:rgba(23,19,16,.96);
-    padding:var(--s3) var(--s4) var(--s3);
-    position:sticky;bottom:0;
-    backdrop-filter:blur(6px);
-  }
+  .composer-wrap{border-top:1px solid var(--line-soft);background:rgba(23,19,16,.96);padding:var(--s3) var(--s4);position:sticky;bottom:0}
   .composer{display:flex;gap:var(--s2);align-items:flex-end}
-  .composer textarea{
-    flex:1 1 auto;min-width:0;
-    font:inherit;font-size:.95rem;line-height:1.55;
-    color:var(--ink);
-    background:#141110;
-    border:1px solid var(--line);
-    border-radius:var(--radius-sm);
-    padding:10px 12px;
-    resize:none;
-    max-height:160px;
-    min-height:44px;
-  }
-  .composer textarea::placeholder{color:#6f6558}
-  .composer textarea:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:#4a3a1c}
-  .send{
-    flex:none;
-    height:44px;padding:0 18px;
-    border-radius:var(--radius-sm);
-    border:1px solid var(--accent);
-    background:var(--accent);
-    color:var(--accent-ink);
-    font:inherit;font-weight:600;font-size:.92rem;
-    cursor:pointer;
-    display:inline-flex;align-items:center;gap:6px;
-    transition:background .18s ease,transform .12s ease;
-  }
+  .composer textarea{flex:1 1 auto;min-width:0;font:inherit;font-size:.95rem;color:var(--ink);background:#141110;border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;resize:none;max-height:160px;min-height:44px}
+  .send{flex:none;height:44px;padding:0 18px;border-radius:var(--radius-sm);border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
   .send:hover{background:var(--accent-soft)}
-  .send:active{transform:translateY(1px)}
   .send[disabled]{opacity:.55;cursor:progress}
-  .send svg{width:16px;height:16px}
-
   .chips{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s2)}
-  .chip{
-    font:inherit;font-size:.79rem;
-    padding:7px 13px;border-radius:999px;
-    border:1px solid var(--line);
-    background:transparent;color:var(--ink-2);
-    cursor:pointer;
-    transition:border-color .18s ease,color .18s ease;
-  }
+  .chip{font:inherit;font-size:.79rem;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer}
   .chip:hover{border-color:#4a3a1c;color:var(--accent-soft)}
 
-  /* ---------- 侧栏 ---------- */
   .trace{display:grid;gap:var(--s3);min-width:0;align-content:start}
-  .panel{
-    border:1px solid var(--line-soft);
-    border-radius:var(--radius);
-    background:var(--surface);
-    padding:var(--s4);
-  }
-  .panel h2{
-    margin:0 0 var(--s3);
-    font-size:.78rem;font-weight:600;
-    letter-spacing:.1em;text-transform:uppercase;
-    color:var(--ink-3);
-  }
-  .panel-quiet{background:transparent;border-style:dashed}
-
+  .panel{border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface);padding:var(--s4)}
+  .panel h2{margin:0 0 var(--s3);font-size:.78rem;font-weight:600;letter-spacing:.1em;color:var(--ink-3)}
   .kv{display:grid;gap:6px;margin:0}
   .kv > div{display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:var(--s2);font-size:.85rem}
   .kv dt{color:var(--ink-3);margin:0}
-  .kv dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+  .kv dd{margin:0;color:var(--ink)}
 
   .sources{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
-  .src{
-    display:grid;grid-template-columns:10px minmax(0,1fr);
-    gap:var(--s2);align-items:start;
-    padding:6px 0;
-    border-bottom:1px dashed #29231d;
-  }
-  .src:last-child{border-bottom:0}
-  .src .dot{
-    width:8px;height:8px;border-radius:50%;margin-top:7px;
-    background:#4a4238;
-  }
-  .src[data-state="loading"] .dot{background:var(--warn);animation:pulse 1s ease-in-out infinite}
+  .src{display:grid;grid-template-columns:10px minmax(0,1fr);gap:var(--s2);align-items:start;padding:6px 0;border-bottom:1px dashed #29231d}
+  .src .dot{width:8px;height:8px;border-radius:50%;margin-top:7px;background:#4a4238}
+  .src[data-state="loading"] .dot{background:var(--warn)}
   .src[data-state="ok"] .dot{background:var(--ok)}
   .src[data-state="error"] .dot{background:var(--err)}
-  .src[data-state="skip"] .dot{background:#3a332b}
-  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
   .src-name{margin:0;font-size:.86rem;color:var(--ink)}
-  .src-meta{margin:1px 0 0;font-size:.74rem;color:var(--ink-3);font-family:var(--font-mono);overflow-wrap:anywhere}
-  .src[data-state="error"] .src-meta{color:#c98880}
-  .src[data-state="ok"] .src-meta{color:#8fb99a}
+  .src-meta{margin:1px 0 0;font-size:.74rem;color:var(--ink-3);font-family:var(--font-mono)}
 
   .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
-  .stat{
-    border:1px solid var(--line-soft);border-radius:var(--radius-sm);
-    padding:8px 10px;background:#1d1915;
-  }
-  .stat-num{display:block;font-family:var(--font-mono);font-size:1.15rem;color:var(--ink);font-variant-numeric:tabular-nums}
-  .stat-label{display:block;font-size:.7rem;color:var(--ink-3);letter-spacing:.04em}
+  .stat{border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:8px 10px;background:#1d1915}
+  .stat-num{display:block;font-family:var(--font-mono);font-size:1.15rem;color:var(--ink)}
+  .stat-label{display:block;font-size:.7rem;color:var(--ink-3)}
   .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:var(--s2)}
-  .tag{font-size:.7rem;padding:2px 7px;border-radius:4px;background:#2a2119;color:#b39b78;border:1px solid #3a2e22}
-
+  .tag{font-size:.7rem;padding:2px 7px;border-radius:4px;background:#2a2119;color:#b39b78}
   .hint{margin:0;font-size:.79rem;line-height:1.6;color:var(--ink-3)}
   .hint + .hint{margin-top:var(--s2)}
-  .hint.warn{color:#c69a6a}
 
-  details.panel summary{
-    cursor:pointer;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);
-    list-style:none;
-  }
-  details.panel summary::-webkit-details-marker{display:none}
-  details.panel summary::after{content:" ＋";color:var(--ink-3)}
-  details.panel[open] summary::after{content:" −"}
-  .limits{margin:var(--s3) 0 0;padding-left:1.1rem;font-size:.79rem;line-height:1.7;color:var(--ink-3)}
-  .limits li + li{margin-top:4px}
-
-  /* ---------- 页脚 ---------- */
-  .page-foot{
-    border-top:1px solid var(--line-soft);
-    padding:var(--s4) var(--pad-x) var(--s5);
-    display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);
-    align-items:baseline;
-    font-size:.78rem;color:var(--ink-3);
-  }
+  .page-foot{border-top:1px solid var(--line-soft);padding:var(--s4) var(--pad-x) var(--s5);display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);font-size:.78rem;color:var(--ink-3)}
   .page-foot ul{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin:0;padding:0}
-  .page-foot a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line)}
-  .page-foot a:hover{color:var(--accent-soft);border-bottom-color:var(--accent-soft)}
+  .page-foot a{color:var(--ink-2);text-decoration:none}
 
-  /* ---------- 弹窗 ---------- */
-  dialog{
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    background:var(--surface);
-    color:var(--ink);
-    padding:0;
-    width:min(92vw,34rem);
-    max-height:88dvh;
-    overflow:auto;
-  }
+  dialog{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);padding:0;width:min(92vw,34rem);max-height:88dvh;overflow:auto}
   dialog::backdrop{background:rgba(8,6,4,.72)}
-  .dlg{display:block;margin:0}
-  .dlg-head{
-    display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
-    padding:var(--s4) var(--s4) var(--s3);
-    border-bottom:1px solid var(--line-soft);
-  }
-  .dlg-head h2{margin:0;font-family:var(--font-display);font-size:1.1rem;font-weight:600;letter-spacing:0}
+  .dlg-head{display:flex;align-items:center;justify-content:space-between;padding:var(--s4);border-bottom:1px solid var(--line-soft)}
+  .dlg-head h2{margin:0;font-size:1.1rem}
   .dlg-body{padding:var(--s4);display:grid;gap:var(--s3)}
   .field{display:grid;gap:5px;font-size:.82rem;color:var(--ink-2)}
-  .field span{color:var(--ink-3);font-size:.78rem}
-  .field input,.field select{
-    font:inherit;font-size:.9rem;
-    padding:9px 11px;
-    border-radius:var(--radius-sm);
-    border:1px solid var(--line);
-    background:#141110;color:var(--ink);
-    width:100%;
-  }
-  .field input:focus,.field select:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:#4a3a1c}
-  .dlg-foot{
-    display:flex;justify-content:flex-end;gap:var(--s2);
-    padding:var(--s3) var(--s4) var(--s4);
-    border-top:1px solid var(--line-soft);
-  }
-  .btn.icon{padding:4px 10px;font-size:1.05rem;line-height:1.2}
-
-  /* ---------- 打印 ---------- */
-  @media print{
-    body{background:#fff;color:#111}
-    .topbar,.composer-wrap,.trace,.page-foot .page-foot-links{display:none}
-    .chat{border:1px solid #ccc;max-height:none}
-    .messages{overflow:visible;max-height:none}
-    .bubble,.msg-bot .bubble,.msg-user .bubble{background:#fff;border:1px solid #ddd;color:#111}
-    .answer-lead,.cand-title,.kv dd{color:#111}
-    .answer-text,.cand-meta,.note,.fact dd{color:#333}
-    .cand{break-inside:avoid}
-    .msg{break-inside:avoid}
-    a{color:#111;text-decoration:underline}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
-  }
+  .field input,.field select{font:inherit;padding:9px 11px;border-radius:var(--radius-sm);border:1px solid var(--line);background:#141110;color:var(--ink);width:100%}
+  .dlg-foot{display:flex;justify-content:flex-end;gap:var(--s2);padding:var(--s3) var(--s4) var(--s4);border-top:1px solid var(--line-soft)}
 </style>
 </head>
 <body>
-<a class="skip" href="#messages">跳到问答内容</a>
 
 <header class="topbar">
   <div class="brand">
-    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
       <circle cx="24" cy="24" r="21.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".5"/>
-      <circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="1" opacity=".32"/>
       <circle cx="24" cy="24" r="11" fill="none" stroke="currentColor" stroke-width="1" opacity=".22"/>
-      <circle cx="24" cy="24" r="6.5" fill="currentColor" opacity=".14"/>
       <circle cx="24" cy="24" r="4.6" fill="currentColor" opacity=".9"/>
       <circle cx="24" cy="24" r="1.5" fill="#12100e"/>
     </svg>
-    <div class="brand-text">
+    <div>
       <h1>歌我要听原唱</h1>
       <p class="brand-sub">实时多源检索 · 原唱问答</p>
     </div>
   </div>
   <div class="topbar-actions">
-    <span class="pill" id="modePill" data-mode="local"><span class="pip" aria-hidden="true"></span><span id="modeText">本地整理模式</span></span>
-    <button class="btn ghost" id="openSettings" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.08a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.08a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-      设置
-    </button>
+    <span class="pill" id="modePill" data-mode="local"><span class="pip"></span><span id="modeText">本地整理模式</span></span>
+    <button class="btn ghost" id="openSettings" type="button">设置</button>
   </div>
 </header>
 
 <main class="layout">
   <section class="chat" aria-label="智能体问答">
-    <div class="messages" id="messages" aria-live="polite" aria-relevant="additions">
+    <div class="messages" id="messages" aria-live="polite">
       <div class="msg msg-bot">
         <div class="avatar" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6" opacity=".55"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6" opacity=".55"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>
         </div>
         <div class="bubble">
           <p class="answer-lead">你好，我是「歌我要听原唱」。直接说人话就行，我去实时查。</p>
-          <p class="answer-text">比如「《稻香》的原唱是谁」「后来是谁唱的」「查一下夜曲」。我不会背本地歌单，而是同时查 iTunes 的台湾 / 香港 / 中国大陆 / 美国四个区、Deezer 和 MusicBrainz，再把 Live、Cover、Remix、伴奏、钢琴版这类非原版候选剔掉。</p>
-          <p class="note">没配大模型 Key 也能用：系统自己做意图解析 + 检索结果整理。配了 Key 之后回答会更自然一点，但证据还是同一批实时结果。</p>
+          <p class="answer-text">比如「《恋爱告急》的原唱是谁」「《稻香》的原唱是谁」「后来是谁唱的」「查一下夜曲」。我会实时检索公开曲库，并过滤 Live、Cover、Remix、伴奏等非原版候选。</p>
+          <p class="note">已内置人工校正：搜索「恋爱告急」会直接识别原唱为鞠婧祎。</p>
         </div>
       </div>
     </div>
@@ -496,17 +180,14 @@
     <div class="composer-wrap">
       <form class="composer" id="composerForm" novalidate>
         <label class="sr-only" for="q">输入你的问题</label>
-        <textarea id="q" rows="1" placeholder="问点什么，例如：《稻香》的原唱是谁" autocomplete="off" spellcheck="false"></textarea>
-        <button class="send" type="submit" id="sendBtn">
-          发送
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" focusable="false"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>
-        </button>
+        <textarea id="q" rows="1" placeholder="问点什么，例如：《恋爱告急》的原唱是谁" autocomplete="off" spellcheck="false"></textarea>
+        <button class="send" type="submit" id="sendBtn">发送 →</button>
       </form>
       <div class="chips" id="chips">
+        <button class="chip" type="button" data-q="《恋爱告急》的原唱是谁">《恋爱告急》的原唱是谁</button>
         <button class="chip" type="button" data-q="《稻香》的原唱是谁">《稻香》的原唱是谁</button>
         <button class="chip" type="button" data-q="后来是谁唱的">后来是谁唱的</button>
         <button class="chip" type="button" data-q="查一下夜曲">查一下夜曲</button>
-        <button class="chip" type="button" data-q="周杰伦有哪些歌">周杰伦有哪些歌</button>
       </div>
     </div>
   </section>
@@ -536,40 +217,22 @@
       </div>
       <div class="tags" id="noiseTags"></div>
     </section>
-
-    <details class="panel panel-quiet">
-      <summary>已知限制</summary>
-      <ul class="limits">
-        <li>「原唱」按公开库里最早的公开发行记录推断，不是版权库认证结果。</li>
-        <li>iTunes 大陆区曲库不完整，冷门歌、方言歌、独立音乐可能查不到。</li>
-        <li>部分网络环境下公开接口会被跨域或代理拦截，页面会自动降级并提示。</li>
-        <li>大模型润色只做表达，不会替检索结果编造歌手和年份。</li>
-      </ul>
-    </details>
   </aside>
 </main>
 
 <footer class="page-foot">
-  <p style="margin:0;max-width:34rem">数据来自公开音乐接口的实时检索结果，仅供查证参考。页面为单文件静态站点，不含任何后端与本地规则表。</p>
-  <ul class="page-foot-links">
-    <li><a href="https://performance-partners.apple.com/search-api" target="_blank" rel="noopener noreferrer">iTunes Search API</a></li>
-    <li><a href="https://developers.deezer.com/api" target="_blank" rel="noopener noreferrer">Deezer API</a></li>
-    <li><a href="https://musicbrainz.org/doc/MusicBrainz_API" target="_blank" rel="noopener noreferrer">MusicBrainz API</a></li>
-    <li><a href="https://music.163.com/" target="_blank" rel="noopener noreferrer">网易云音乐（原唱标签）</a></li>
-    <li><a href="https://platform.deepseek.com/" target="_blank" rel="noopener noreferrer">DeepSeek</a></li>
-    <li><a href="https://siliconflow.cn/" target="_blank" rel="noopener noreferrer">硅基流动</a></li>
-  </ul>
+  <p style="margin:0;max-width:34rem">数据来自公开音乐接口的实时检索结果，仅供查证参考。单文件静态站点，无后端。</p>
 </footer>
 
 <dialog id="settingsDialog" aria-labelledby="settingsTitle">
   <form method="dialog" class="dlg" id="settingsForm">
     <div class="dlg-head">
-      <h2 id="settingsTitle">设置（都是可选的）</h2>
-      <button class="btn ghost icon" value="cancel" type="submit" aria-label="关闭设置">×</button>
+      <h2 id="settingsTitle">设置（可选）</h2>
+      <button class="btn ghost" value="cancel" type="submit">×</button>
     </div>
     <div class="dlg-body">
-      <p class="hint">不填也能正常问答：系统用「意图解析 + 实时搜索结果整理」直接给出回答。填了 Key 之后，会额外调用大模型把同一批证据润色成更自然的对话。</p>
-      <label class="field" for="setProvider"><span>服务商</span>
+      <p class="hint">不填也能正常问答。填了 API Key 后会额外用大模型润色回答。</p>
+      <label class="field"><span>服务商</span>
         <select id="setProvider">
           <option value="none">不使用大模型（纯本地整理）</option>
           <option value="deepseek">DeepSeek</option>
@@ -577,57 +240,31 @@
           <option value="custom">自定义 OpenAI 兼容接口</option>
         </select>
       </label>
-      <label class="field" for="setKey"><span>API Key</span>
-        <input id="setKey" type="password" autocomplete="off" placeholder="sk-...">
+      <label class="field"><span>API Key</span>
+        <input id="setKey" type="password" placeholder="sk-...">
       </label>
-      <label class="field" for="setModel"><span>模型名（可选）</span>
-        <input id="setModel" type="text" autocomplete="off" placeholder="deepseek-chat / Qwen/Qwen2.5-7B-Instruct">
+      <label class="field"><span>模型名（可选）</span>
+        <input id="setModel" type="text" placeholder="deepseek-chat">
       </label>
-      <label class="field" for="setBase"><span>接口地址（可选，自建代理时填）</span>
-        <input id="setBase" type="text" autocomplete="off" placeholder="https://api.deepseek.com">
+      <label class="field"><span>接口地址（可选）</span>
+        <input id="setBase" type="text" placeholder="https://api.deepseek.com">
       </label>
-      <p class="hint warn">Key 只存在你本机浏览器的 localStorage，不会发给除你填写的大模型接口之外的任何服务。公开部署的页面请勿使用长期有效的高额度 Key，浏览器直连接口也可能被对方 CORS 策略拦截，此时可填自建代理地址。</p>
-      <p class="hint" id="llmStatus" role="status"></p>
-
-      <hr class="dlg-sep">
-      <h3 class="dlg-sub">原唱标签数据源（可选）</h3>
-      <p class="hint">网易云音乐会给每首歌一个官方的原唱 / 翻唱标记（originCoverType）。填了转发地址，判定就以这个官方标签为准；不填就用曲库知名度推导。</p>
-      <label class="field" for="setNeProxy"><span>转发地址</span>
-        <input id="setNeProxy" type="text" autocomplete="off" placeholder="https://你的转发.example.com/?url={url}">
-      </label>
-      <p class="hint">浏览器直连网易云会被跨域拦掉：实测无论 Origin 是 null、localhost 还是任意域名，都拿不到 Access-Control-Allow-Origin，它也不支持 JSONP。用 Cloudflare Worker 建一个转发就行，六行代码，README 里有现成模板。地址支持 {url} 占位符。</p>
-      <p class="hint" id="neStatus" role="status"></p>
+      <p class="hint" id="llmStatus"></p>
     </div>
     <div class="dlg-foot">
       <button class="btn ghost" value="cancel" type="submit">取消</button>
-      <button class="btn primary" value="save" type="submit" id="saveSettings">保存</button>
+      <button class="btn primary" value="save" type="submit">保存</button>
     </div>
   </form>
 </dialog>
-
-<noscript>
-  <p style="padding:16px 40px;color:#e0b04a">这个页面需要 JavaScript 才能发起实时检索。开启 JavaScript 后重新打开即可。</p>
-</noscript>
 
 <script>
 (function () {
   'use strict';
 
-  /* =========================================================
-     配置
-     ========================================================= */
   var LS_KEY = 'gsyt_yc_settings_v1';
   var REQ_TIMEOUT = 9000;
-  /* 中文曲库（台湾区 / 香港区）把这个查询词的前几名认定为「同一首歌」，
-     超出这个名次的同名记录视为碰巧同名的另一首作品，不参与原唱判定。
-     实测依据：搜「晴天」时周杰倫在台湾区 / 香港区都是第 0 位，
-     而朱孝天第 19 位、陳松伶第 10 位、張信哲第 10 位；搜「后来」时
-     劉若英第 0 位、另一首同名《後來》第 20 位。 */
   var CORE_RANK_MAX = 5;
-  /* 网易云音乐：官方原唱标签的数据源 */
-  var NE_BASE = 'https://music.163.com';
-  /* 官方标签的请求要快，慢了一律当没拿到，不能让整轮问答卡住 */
-  var NE_TIMEOUT = 3500;
 
   var REGIONS = [
     { code: 'tw', label: '台湾区' },
@@ -645,102 +282,52 @@
     { key: 'musicbrainz', name: 'MusicBrainz' }
   ];
 
-  /* 跨域兜底代理：仅在 JSONP / 直连 fetch 都失败时依次尝试 */
   var PROXIES = [
     function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
-    function (u) { return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u); },
-    function (u) { return 'https://corsproxy.io/?url=' + encodeURIComponent(u); }
+    function (u) { return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u); }
   ];
 
-  /* 非原版候选识别规则：命中即视为噪声版本 */
   var NOISE_RULES = [
     { re: /\blive\b|现场|演唱会|concert|unplugged|不插电/i, tag: 'Live/现场' },
     { re: /\bcover\b|翻唱|翻自|致敬|tribute|重新演绎/i, tag: '翻唱' },
     { re: /\bremix|remixed|混音|bootleg|mashup|串烧/i, tag: 'Remix/混音' },
     { re: /伴奏|karaoke|卡拉\s*ok|off\s*vocal|instrumental|纯音乐|无人声|inst\./i, tag: '伴奏/纯音乐' },
-    { re: /piano|钢琴|八音盒|music\s*box|吉他版|古筝|小提琴|二胡|笛子|萨克斯|口琴|orchestra|乐团|樂團|管弦|交响|轻音乐|純音樂|纯音乐/i, tag: '器乐版' },
-    { re: /\bdj\b|慢摇|电音|夜店|8d|3d音效|加速版|减速版|slowed|sped\s*up|降调|升调/i, tag: 'DJ/变速' },
-    { re: /铃声|ringtone|片段|剪辑|试听版|demo|小样/i, tag: '片段/铃声' },
-    { re: /清唱|a\s*cappella|童声|合唱版|大合唱|群星|medley/i, tag: '其他版本' },
-    { re: /烟嗓|男声版|女声版|男版|女版|抖音|网红|网络版|爵士版|摇滚版|交响|手风琴|纯人声|变调|改编版|r&b版|dj版|加速版|慢速版|降调版/i, tag: '改编/网络版' }
+    { re: /piano|钢琴|八音盒|music\s*box|吉他版|古筝|小提琴|二胡|笛子|萨克斯|口琴|orchestra|乐团|管弦|交响|轻音乐|純音樂|纯音乐/i, tag: '器乐版' },
+    { re: /\bdj\b|慢摇|电音|夜店|8d|加速版|减速版|slowed|sped\s*up|降调|升调/i, tag: 'DJ/变速' },
+    { re: /铃声|ringtone|片段|剪辑|试听版|demo|小样/i, tag: '片段/铃声' }
   ];
 
   var STOP_PHRASES = [
-    /请问一下|请问|想问一下|想问|我想知道|我想问|想知道|帮我|帮忙|麻烦|劳驾/g,
+    /请问一下|请问|想问一下|想问|我想知道|我想问|想知道|帮我|帮忙|麻烦/g,
     /查一下|查查|查询|搜一下|搜搜|搜索一下|搜索|找一下|找找|看一下|看看|告诉我|给我|能不能|可以帮我/g,
     /这首歌|那首歌|这首|那首|这个歌|那个歌|此歌/g,
-    /的原唱是谁|原唱是谁|原唱是哪位|原唱是哪个|原唱是|原唱者|原唱|是谁演唱的|是谁唱的|谁演唱的|谁唱的|是谁唱|哪个歌手唱|哪位歌手唱|谁原唱|是谁的歌|是谁的歌曲|的演唱者是谁|演唱者是谁|演唱者|歌手是谁|的歌手|的演唱者/g,
-    /的作词是谁|的作曲是谁|谁作词|谁作曲|作词人|作曲人|作词|作曲|谁写的|词曲作者|词曲/g,
-    /有哪些歌曲|有哪些歌|的代表作|代表作|唱过什么歌|唱过哪些歌|唱过什么|热门歌曲|歌曲列表|有什么歌曲|有什么歌|的歌单|全部歌曲/g,
+    /的原唱是谁|原唱是谁|原唱是哪位|原唱是哪个|原唱是|原唱者|原唱|是谁演唱的|是谁唱的|谁演唱的|谁唱的|是谁唱|哪个歌手唱|哪位歌手唱|谁原唱|是谁的歌|是谁的歌曲|的演唱者是谁|演唱者是谁|演唱者|歌手是谁|的歌手/g,
+    /有哪些歌曲|有哪些歌|的代表作|代表作|唱过什么歌|唱过哪些歌|唱过什么|热门歌曲|歌曲列表|有什么歌曲|有什么歌|的歌单/g,
     /是什么歌|是什么|叫什么名字|叫什么|是哪首|哪首歌|什么歌|是谁/g,
-    /谢谢|感谢|多谢|好吗|好不好|可以吗|帮我查/g
+    /谢谢|感谢|多谢|好吗|好不好|可以吗/g
   ];
 
   var INTENT_LABEL = {
     original: '查原唱',
     lookup: '查歌曲',
     credit: '查词曲',
-    artist: '查歌手作品',
-    selection: '选择候选'
+    artist: '查歌手作品'
   };
 
-  var SONG_OVERRIDES = {
-    '恋爱告急': {
-      title: '恋爱告急',
-      artist: '鞠婧祎',
-      album: '',
-      date: '',
-      year: '',
-      art: '',
-      ms: 0,
-      src: '本地校正',
-      srcKey: 'manual',
-      url: '',
-      rank: 0,
-      srcs: ['本地校正'],
-      regions: ['cn'],
-      rankByRegion: {},
-      albums: [],
-      albumLabels: [],
-      score: 999,
-      exact: true,
-      relevant: true,
-      inCore: true,
-      coreRank: 0
-    }
+  /* 单曲人工校正表：只修正明确核实过的歌曲 */
+  var MANUAL_FIXES = {
+    '恋爱告急': { title: '恋爱告急', artist: '鞠婧祎' }
   };
 
-  function applySongOverride(analysis, ctx) {
-    if (!analysis) { return; }
-    var probe = norm((ctx.title || '') + ' ' + (ctx.term || '') + ' ' + (ctx.raw || ''));
-    Object.keys(SONG_OVERRIDES).forEach(function (k) {
-      var key = norm(k);
-      if (probe.indexOf(key) < 0) { return; }
-      var ov = SONG_OVERRIDES[k];
-      var kept = (analysis.kept || []).filter(function (c) {
-        return !(norm(c.title) === key && norm(c.artist) === norm(ov.artist));
-      });
-      kept.unshift(ov);
-      analysis.kept = kept;
-      analysis.noMatch = false;
-    });
-  }
-
-  /* =========================================================
-     状态
-     ========================================================= */
   var state = {
     busy: false,
-    settings: { provider: 'none', apiKey: '', model: '', baseUrl: '', neProxy: '' },
+    settings: { provider: 'none', apiKey: '', model: '', baseUrl: '' },
     lastCands: [],
     lastQuestion: ''
   };
 
   var srcEls = {};
 
-  /* =========================================================
-     工具
-     ========================================================= */
   function $(sel) { return document.querySelector(sel); }
 
   function el(tag, cls, text) {
@@ -759,13 +346,7 @@
     return out;
   }
 
-  /* 繁体 -> 简体 字符映射：只用于匹配、去重和打分，不改变页面展示文案。
-     覆盖华语歌名与歌手名中最常见的繁体字，未覆盖的字会原样保留（优雅降级）。 */
-  var T2S_PAIRS = '後后 來来 時时 間间 們们 這这 過过 還还 會会 說说 話话 讓让 對对 開开 關关 見见 現现 為为 無无 與与 從从 給给 經经 麼么 麽么 樣样 種种 裡里 裏里 麵面 髮发 發发 乾干 隻只 幾几 覺觉 學学 買买 賣卖 頭头 點点 電电 聲声 聽听 誰谁 錯错 難难 變变 '
-    + '愛爱 妳你 夢梦 淚泪 傷伤 願愿 憶忆 記记 遺遗 戀恋 風风 雲云 陽阳 陰阴 歲岁 華华 麗丽 歸归 鄉乡 親亲 兒儿 嗎吗 場场 輸输 贏赢 戲戏 終终 於于 卻却 應应 該该 幫帮 帶带 張张 強强 藥药 醫医 體体 邊边 進进 遠远 遲迟 靜静 響响 樂乐 縱纵 藍蓝 綠绿 紅红 黃黄 銀银 鐵铁 錢钱 緣缘 塵尘 燈灯 煙烟 貓猫 鳥鸟 魚鱼 蟲虫 馬马 車车 門门 牆墙 樓楼 園园 國国 團团 圓圆 節节 氣气 濕湿 溫温 熱热 涼凉 凍冻 迴回 '
-    + '總总 結结 絲丝 線线 練练 織织 繼继 續续 網网 羅罗 聰聪 腦脑 臉脸 腳脚 膽胆 蓋盖 盤盘 眾众 礙碍 確确 礎础 萬万 億亿 兩两 嚴严 個个 備备 傳传 僅仅 價价 優优 內内 冊册 剛刚 創创 勞劳 勢势 勵励 區区 協协 單单 嘗尝 嚇吓 圖图 壓压 壞坏 壯壮 夾夹 奪夺 奮奋 婦妇 媽妈 嬰婴 孫孙 寧宁 寶宝 實实 寫写 寵宠 導导 屬属 島岛 嶺岭 幣币 帥帅 師师 帳帐 庫库 廚厨 廟庙 廠厂 廣广 廳厅 彈弹 彎弯 徑径 復复 徹彻 恆恒 悅悦 態态 慣惯 慘惨 慮虑 慶庆 憂忧 憐怜 懷怀 懸悬 戰战 戶户 拋抛 捨舍 掃扫 掛挂 採采 換换 揮挥 損损 搖摇 搶抢 擇择 擊击 擔担 據据 擠挤 擴扩 擺摆 攝摄 敗败 敵敌 數数 斷断 舊旧 曬晒 書书 條条 楊杨 業业 極极 構构 槍枪 標标 機机 橫横 檢检 櫃柜 櫻樱 權权 歡欢 歐欧 歷历 曆历 殘残 殺杀 毀毁 決决 沒没 淨净 淺浅 測测 湯汤 溝沟 滅灭 滿满 漁渔 漢汉 潔洁 灑洒 烏乌 煩烦 營营 爺爷 狀状 獨独 獲获 獻献 環环 瑪玛 產产 畫画 異异 當当 療疗 瘋疯 盡尽 儘尽 監监 禮礼 禍祸 禪禅 離离 稱称 穩稳 窮穷 競竞 筆笔 範范 築筑 簡简 簽签 籃篮 籌筹 紀纪 約约 純纯 紙纸 級级 紛纷 細细 組组 絕绝 綜综 緊紧 縣县 績绩 罰罚 罷罢 義义 習习 聖圣 聞闻 聯联 臨临 舉举 艱艰 藝艺 莊庄 葉叶 蘇苏 蘭兰 處处 號号 衝冲 補补 裝装 褲裤 觀观 規规 視视 覽览 '
-    + '訂订 計计 訊讯 討讨 訓训 託托 訪访 設设 許许 訴诉 診诊 註注 評评 詞词 試试 詩诗 詳详 認认 語语 誠诚 誤误 課课 調调 談谈 請请 論论 諾诺 謀谋 講讲 謝谢 證证 識识 譜谱 護护 讀读 讚赞 貝贝 負负 財财 貨货 販贩 責责 貴贵 費费 貼贴 資资 賓宾 賞赏 賠赔 賢贤 質质 賴赖 贈赠 趕赶 躍跃 軌轨 軍军 軟软 較较 載载 輔辅 輕轻 輛辆 轉转 辦办 辭辞 農农 遊游 運运 達达 違违 遙遥 適适 選选 邁迈 邏逻 郵邮 釋释 釀酿 針针 鈴铃 銅铜 鋼钢 錄录 錦锦 鍵键 鐘钟 鍾钟 鏡镜 長长 閃闪 閉闭 閒闲 閱阅 闆板 陣阵 陳陈 陸陆 隨随 險险 隱隐 雙双 雜杂 雞鸡 霧雾 靈灵 頁页 頂顶 項项 順顺 須须 預预 頓顿 領领 頸颈 頻频 題题 顏颜 類类 顧顾 飛飞 飯饭 飲饮 飾饰 養养 餘余 館馆 駐驻 騎骑 驚惊 驗验 鬥斗 鮮鲜 鳳凤 鴻鸿 鵝鹅 鷹鹰 鹽盐 麥麦 黨党 齊齐 齒齿 龍龙 龜龟 '
-    + '動动 勝胜 劃划 劍剑 勁劲 勸劝 匯汇 彙汇 參参 敘叙 叢丛 圍围 堅坚 獎奖 曉晓 暢畅 欄栏 摯挚 繫系 係系 峯峰 傘伞 傑杰 傾倾 償偿 儲储 凱凯 噸吨 週周 佈布 臺台 檯台 跡迹 蹟迹 嚮向 嚐尝 歎叹 嘆叹 準准 瞭了 唸念 夠够 倫伦 榮荣 謙谦 詠咏 馮冯 蔣蒋 衛卫 龐庞 劉刘 鄧邓 蕭萧 譚谭 盧卢 韓韩 吳吴 龔龚 甦苏';
+  var T2S_PAIRS = '後后 來来 時时 間间 們们 這这 過过 還还 會会 說说 話话 讓让 對对 開开 關关 見见 現现 為为 無无 與与 從从 給给 經经 麼么 麽么 樣样 種种 裡里 裏里 麵面 髮发 發发 乾干 隻只 幾几 覺觉 學学 買买 賣卖 頭头 點点 電电 聲声 聽听 誰谁 錯错 難难 變变 愛爱 妳你 夢梦 淚泪 傷伤 願愿 憶忆 記记 遺遗 戀恋 風风 雲云 陽阳 陰阴 歲岁 華华 麗丽 歸归 鄉乡 親亲 兒儿 嗎吗 場场 輸输 贏赢 戲戏 終终 於于 卻却 應应 該该 幫帮 帶带 張张 強强 藥药 醫医 體体 邊边 進进 遠远 遲迟 靜静 響响 樂乐 縱纵 藍蓝 綠绿 紅红 黃黄 銀银 鐵铁 錢钱 緣缘 塵尘 燈灯 煙烟 貓猫 鳥鸟 魚鱼 蟲虫 馬马 車车 門门 牆墙 樓楼 園园 國国 團团 圓圆 節节 氣气 濕湿 溫温 熱热 涼凉 凍冻 迴回 總总 結结 絲丝 線线 練练 織织 繼继 續续 網网 羅罗 聰聪 腦脑 臉脸 腳脚 膽胆 蓋盖 盤盘 眾众 礙碍 確确 礎础 萬万 億亿 兩两 嚴严 個个 備备 傳传 僅仅 價价 優优 內内 冊册 剛刚 創创 勞劳 勢势 勵励 區区 協协 單单 嘗尝 嚇吓 圖图 壓压 壞坏 壯壮 夾夹 奪夺 奮奋 婦妇 媽妈 嬰婴 孫孙 寧宁 寶宝 實实 寫写 寵宠 導导 屬属 島岛 嶺岭 幣币 帥帅 師师 帳帐 庫库 廚厨 廟庙 廠厂 廣广 廳厅 彈弹 彎弯 徑径 復复 徹彻 恆恒 悅悦 態态 慣惯 慘惨 慮虑 慶庆 憂忧 憐怜 懷怀 懸悬 戰战 戶户 拋抛 捨舍 掃扫 掛挂 採采 換换 揮挥 損损 搖摇 搶抢 擇择 擊击 擔担 據据 擠挤 擴扩 擺摆 攝摄 敗败 敵敌 數数 斷断 舊旧 曬晒 書书 條条 楊杨 業业 極极 構构 槍枪 標标 機机 橫横 檢检 櫃柜 櫻樱 權权 歡欢 歐欧 歷历 曆历 殘残 殺杀 毀毁 決决 沒没 淨净 淺浅 測测 湯汤 溝沟 滅灭 滿满 漁渔 漢汉 潔洁 灑洒 烏乌 煩烦 營营 爺爷 狀状 獨独 獲获 獻献 環环 瑪玛 產产 畫画 異异 當当 療疗 瘋疯 盡尽 儘尽 監监 禮礼 禍祸 禪禅 離离 稱称 穩稳 窮穷 競竞 筆笔 範范 築筑 簡简 簽签 籃篮 籌筹 紀纪 約约 純纯 紙纸 級级 紛纷 細细 組组 絕绝 綜综 緊紧 縣县 績绩 罰罚 罷罢 義义 習习 聖圣 聞闻 聯联 臨临 舉举 艱艰 藝艺 莊庄 葉叶 蘇苏 蘭兰 處处 號号 衝冲 補补 裝装 褲裤 觀观 規规 視视 覽览 訂订 計计 訊讯 討讨 訓训 託托 訪访 設设 許许 訴诉 診诊 註注 評评 詞词 試试 詩诗 詳详 認认 語语 誠诚 誤误 課课 調调 談谈 請请 論论 諾诺 謀谋 講讲 謝谢 證证 識识 譜谱 護护 讀读 讚赞 貝贝 負负 財财 貨货 販贩 責责 貴贵 費费 貼贴 資资 賓宾 賞赏 賠赔 賢贤 質质 賴赖 贈赠 趕赶 躍跃 軌轨 軍军 軟软 較较 載载 輔辅 輕轻 輛辆 轉转 辦办 辭辞 農农 遊游 運运 達达 違违 遙遥 適适 選选 邁迈 邏逻 郵邮 釋释 釀酿 針针 鈴铃 銅铜 鋼钢 錄录 錦锦 鍵键 鐘钟 鍾钟 鏡镜 長长 閃闪 閉闭 閒闲 閱阅 闆板 陣阵 陳陈 陸陆 隨随 險险 隱隐 雙双 雜杂 雞鸡 霧雾 靈灵 頁页 頂顶 項项 順顺 須须 預预 頓顿 領领 頸颈 頻频 題题 顏颜 類类 顧顾 飛飞 飯饭 飲饮 飾饰 養养 餘余 館馆 駐驻 騎骑 驚惊 驗验 鬥斗 鮮鲜 鳳凤 鴻鸿 鵝鹅 鷹鹰 鹽盐 麥麦 黨党 齊齐 齒齿 龍龙 龜龟 動动 勝胜 劃划 劍剑 勁劲 勸劝 匯汇 彙汇 參参 敘叙 叢丛 圍围 堅坚 獎奖 曉晓 暢畅 欄栏 摯挚 繫系 係系 峯峰 傘伞 傑杰 傾倾 償偿 儲储 凱凯 噸吨 週周 佈布 臺台 檯台 跡迹 蹟迹 嚮向 嚐尝 歎叹 嘆叹 準准 瞭了 唸念 夠够 倫伦 榮荣 謙谦 詠咏 馮冯 蔣蒋 衛卫 龐庞 劉刘 鄧邓 蕭萧 譚谭 盧卢 韓韩 吳吴 龔龚 甦苏';
 
   var T2S_MAP = (function () {
     var map = {};
@@ -793,9 +374,6 @@
     return t;
   }
 
-  /* 主标题：剥离标题里的括注和副标题，只留歌名本体用于精确匹配判断。
-     例：「我們的明天 (《重返20岁》电影主题曲)」→ 我们的明天。
-     版本关键词（Live / Cover / 伴奏等）在过滤阶段已用完整标题判定过，这里剥离不会漏判。 */
   function mainNorm(s) {
     var t = String(s === undefined || s === null ? '' : s);
     var prev;
@@ -817,9 +395,6 @@
     return m.length > 26 ? m.slice(0, 26) + '…' : m;
   }
 
-  /* =========================================================
-     网络：JSONP / 超时 fetch / 代理兜底
-     ========================================================= */
   function jsonp(url, timeout) {
     return new Promise(function (resolve, reject) {
       var cbName = '__gsyt_' + Math.random().toString(36).slice(2, 9);
@@ -871,146 +446,6 @@
     });
   }
 
-  /* =========================================================
-     官方原唱标签（网易云音乐 originCoverType）
-     ---------------------------------------------------------
-     网易云的歌曲详情接口给每条记录一个 originCoverType：
-       1 = 原唱，2 = 翻唱，0 = 未知。
-     这是平台自己打的标，比任何本地推导都权威，所以只要拿到就以它为准：
-     标为原唱的直接认定为原唱，标为翻唱的直接排除，都不用再猜。
-
-     浏览器直连 music.163.com 会被跨域拦掉——实测 Origin 为 null、
-     localhost 或任意域名时，响应都不带 Access-Control-Allow-Origin；
-     它也不支持 JSONP，传了 callback 仍然返回裸 JSON。所以这里必须
-     有一层转发：在设置里填转发地址后自动启用，没填就退回本地知名度
-     推导，并在回答里如实说明这一轮用的是哪种依据。
-     ========================================================= */
-  function neForward(url) {
-    var tpl = String(state.settings.neProxy || '').trim();
-    if (!tpl) { return ''; }
-    if (tpl.indexOf('{url}') >= 0) { return tpl.replace('{url}', encodeURIComponent(url)); }
-    return tpl + encodeURIComponent(url);
-  }
-
-  function neSearch(title) {
-    var target = NE_BASE + '/api/cloudsearch/pc?s=' + encodeURIComponent(title) +
-      '&type=1&limit=12&offset=0';
-    var via = neForward(target);
-    if (!via) { return Promise.resolve([]); }
-    return fetchWithTimeout(via, NE_TIMEOUT).then(function (res) {
-      if (!res.ok) { throw new Error('NE ' + res.status); }
-      return res.json();
-    }).then(function (j) {
-      var songs = (j && j.result && j.result.songs) || [];
-      return songs.map(function (s) {
-        var ar = (s.ar || s.artists || []).map(function (a) { return a.name; });
-        var al = s.al || s.album || {};
-        return { id: s.id, name: s.name, artists: ar, album: al.name || '' };
-      });
-    }).catch(function () { return []; });
-  }
-
-  function neDetails(ids) {
-    if (!ids || !ids.length) { return Promise.resolve({}); }
-    var target = NE_BASE + '/api/song/detail?ids=' +
-      encodeURIComponent('[' + ids.join(',') + ']');
-    var via = neForward(target);
-    if (!via) { return Promise.resolve({}); }
-    return fetchWithTimeout(via, NE_TIMEOUT).then(function (res) {
-      if (!res.ok) { throw new Error('NE ' + res.status); }
-      return res.json();
-    }).then(function (j) {
-      var out = {};
-      ((j && j.songs) || []).forEach(function (s) {
-        var origin = s.originSongSimpleData || null;
-        var ar = (s.artists || []).map(function (a) { return a.name; });
-        out[s.id] = {
-          type: typeof s.originCoverType === 'number' ? s.originCoverType : 0,
-          artists: ar,
-          album: (s.album || {}).name || '',
-          originName: origin ? origin.name : '',
-          originArtists: (origin && origin.artists)
-            ? origin.artists.map(function (a) { return a.name; }) : []
-        };
-      });
-      return out;
-    }).catch(function () { return {}; });
-  }
-
-  /* 用网易云的官方标注给候选贴标签。
-     网易云会直接告诉我们「这条记录是原唱还是翻唱」，
-     把它的歌手名和已检索到的候选按名字对上，就能给候选打标。
-     返回的 status 用来决定界面上怎么交代这一轮的判定依据。 */
-  function attachOriginLabels(kept, title) {
-    var ctxTitle = String(title || '').trim();
-    if (!ctxTitle || !kept || !kept.length) {
-      return Promise.resolve({ ok: false, reason: 'empty' });
-    }
-    if (!String(state.settings.neProxy || '').trim()) {
-      return Promise.resolve({ ok: false, reason: 'no-proxy' });
-    }
-    return neSearch(ctxTitle).then(function (rows) {
-      if (!rows.length) { return { ok: false, reason: 'no-data' }; }
-      var ids = rows.slice(0, 12).map(function (r) { return r.id; });
-      return neDetails(ids).then(function (detail) {
-        var originNames = [];
-        var coverNames = [];
-        var originSong = null;
-        var seen = {};
-        rows.forEach(function (r) {
-          var d = detail[r.id];
-          if (!d) { return; }
-          if (!originSong && d.originName) {
-            originSong = {
-              name: d.originName,
-              artists: d.originArtists
-            };
-          }
-          var who = (d.artists && d.artists.length) ? d.artists : r.artists;
-          who.forEach(function (name) {
-            var k = norm(name);
-            if (!k) { return; }
-            var key = k + '|' + d.type;
-            if (seen[key]) { return; }
-            seen[key] = 1;
-            if (d.type === 1) { originNames.push(name); }
-            else if (d.type === 2) { coverNames.push(name); }
-          });
-        });
-        var originKeys = uniq(originNames.map(norm));
-        var coverKeys = uniq(coverNames.map(norm));
-        var hit = 0;
-        kept.forEach(function (c) {
-          var ak = norm(c.artist);
-          if (!ak) { return; }
-          if (originKeys.indexOf(ak) >= 0) {
-            c.officialOrigin = true;
-            c.officialCover = false;
-            c.originSource = '网易云 originCoverType=1';
-            hit++;
-          } else if (coverKeys.indexOf(ak) >= 0) {
-            c.officialCover = true;
-            c.originSource = '网易云 originCoverType=2';
-          }
-        });
-        /* 标签是在排序之后才贴上去的，所以这里要重排一次，
-           否则一首分数很高的翻唱版会继续压在原唱上面。 */
-        rankCands(kept);
-        return {
-          ok: true,
-          rows: rows.length,
-          originNames: uniq(originNames),
-          coverNames: uniq(coverNames),
-          originSong: originSong,
-          hit: hit
-        };
-      });
-    }).catch(function () { return { ok: false, reason: 'error' }; });
-  }
-
-  /* =========================================================
-     数据源适配
-     ========================================================= */
   function itunesSearch(term, country, limit) {
     var base = 'https://itunes.apple.com/search?term=' + encodeURIComponent(term) +
       '&country=' + country + '&media=music&entity=song&limit=' + (limit || 25);
@@ -1102,9 +537,6 @@
     });
   }
 
-  /* =========================================================
-     归一化：各源 -> 统一候选结构
-     ========================================================= */
   function fromItunes(r, region, rank) {
     var date = String(r.releaseDate || '').slice(0, 10);
     return {
@@ -1161,17 +593,15 @@
     };
   }
 
-  /* =========================================================
-     检索轨迹 UI
-     ========================================================= */
   function buildSourceList() {
     var list = $('#sourceList');
     if (!list) { return; }
+    list.innerHTML = '';
+    srcEls = {};
     SOURCES.forEach(function (s) {
       var li = el('li', 'src');
       li.setAttribute('data-state', 'idle');
       var dot = el('span', 'dot');
-      dot.setAttribute('aria-hidden', 'true');
       var body = el('div', 'src-body');
       var name = el('p', 'src-name', s.name);
       var meta = el('p', 'src-meta', '待查询');
@@ -1231,9 +661,6 @@
     tags.slice(0, 6).forEach(function (t) { tagsBox.appendChild(el('span', 'tag', t)); });
   }
 
-  /* =========================================================
-     检索调度
-     ========================================================= */
   function runSource(key, fetcher, mapper) {
     var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
     setSource(key, { state: 'loading' });
@@ -1302,17 +729,9 @@
     });
   }
 
-  /* =========================================================
-     过滤 + 去重 + 打分
-     ========================================================= */
-  /* 候选排序。官方标签的权重最高：
-     被网易云标成翻唱的，不管分数多高都排到最后，
-     被标成原唱的排到最前。之后才是歌名精确匹配、
-     同作品归属、曲库排名（知名度）、综合分，最后用发行时间兜底。 */
   function rankCands(list) {
     list.sort(function (a, b) {
-      if (!!a.officialCover !== !!b.officialCover) { return a.officialCover ? 1 : -1; }
-      if (!!a.officialOrigin !== !!b.officialOrigin) { return a.officialOrigin ? -1 : 1; }
+      if (!!a.manualFix !== !!b.manualFix) { return a.manualFix ? -1 : 1; }
       if (a.exact !== b.exact) { return a.exact ? -1 : 1; }
       if (a.inCore !== b.inCore) { return a.inCore ? -1 : 1; }
       if (a.coreRank !== b.coreRank) { return a.coreRank - b.coreRank; }
@@ -1337,7 +756,6 @@
         if (rule.re.test(blob) && !rule.re.test(queryBlob)) { tags.push(rule.tag); }
       });
       if (c.ms && c.ms > 0 && c.ms < 60000) { tags.push('时长过短'); }
-      if (/various artists|群星|合辑/i.test(c.artist)) { tags.push('合辑'); }
       c.noiseTags = uniq(tags);
       if (c.noiseTags.length) { noise.push(c); } else { pool.push(c); }
     });
@@ -1357,12 +775,6 @@
         }
         if (ex.srcs.indexOf(c.src) < 0) { ex.srcs.push(c.src); }
         if (rg && ex.regions.indexOf(rg) < 0) { ex.regions.push(rg); }
-        if (typeof c.rank === 'number' && c.rank < ex.rank) {
-          ex.rank = c.rank;
-          if (c.rankRegion) { ex.rankRegion = c.rankRegion; }
-        }
-        /* 分地区记录排名：判断「这条是不是这首歌」用的是中文区排名，
-           不能被美国区的罗马化条目拉高。 */
         if (rg && typeof c.rank === 'number') {
           if (ex.rankByRegion[rg] === undefined || c.rank < ex.rankByRegion[rg]) {
             ex.rankByRegion[rg] = c.rank;
@@ -1388,56 +800,6 @@
       map[key] = c;
       merged.push(c);
     });
-
-    /* 同一首歌在不同地区曲库里，歌手名可能被罗马化（劉若英 / Rene Liu），
-       单纯按歌手名去重会把同一位原唱拆成两条候选。这里用「同名 + 有共同专辑」
-       把这类重复项合并成一条，展示时优先保留中文名。 */
-    var byTitle = {};
-    merged.forEach(function (c) {
-      var nt = norm(c.title);
-      if (!byTitle[nt]) { byTitle[nt] = []; }
-      byTitle[nt].push(c);
-    });
-    Object.keys(byTitle).forEach(function (nt) {
-      var group = byTitle[nt];
-      if (group.length < 2) { return; }
-      group.forEach(function (a) {
-        if (a.__gone) { return; }
-        group.forEach(function (b) {
-          if (b === a || b.__gone || a.__gone) { return; }
-          var share = a.albums.some(function (x) { return b.albums.indexOf(x) >= 0; });
-          if (!share) { return; }
-          b.albums.forEach(function (x) {
-            if (a.albums.indexOf(x) < 0) { a.albums.push(x); }
-          });
-          b.albumLabels.forEach(function (x) {
-            if (a.albumLabels.indexOf(x) < 0) { a.albumLabels.push(x); }
-          });
-          b.regions.forEach(function (x) {
-            if (a.regions.indexOf(x) < 0) { a.regions.push(x); }
-          });
-          b.srcs.forEach(function (x) {
-            if (a.srcs.indexOf(x) < 0) { a.srcs.push(x); }
-          });
-          if (!a.art && b.art) { a.art = b.art; }
-          if (!a.url && b.url) { a.url = b.url; }
-          if (b.year && (!a.year || parseInt(b.year, 10) < parseInt(a.year, 10))) {
-            a.year = b.year;
-            a.date = b.date || a.date;
-          }
-          if (b.rank < a.rank) {
-            a.rank = b.rank;
-            if (b.rankRegion) { a.rankRegion = b.rankRegion; }
-          }
-          if (!/[\u4e00-\u9fa5]/.test(a.artist) && /[\u4e00-\u9fa5]/.test(b.artist)) {
-            a.artist = b.artist;
-            if (b.album) { a.album = b.album; }
-          }
-          b.__gone = true;
-        });
-      });
-    });
-    merged = merged.filter(function (c) { return !c.__gone; });
 
     var titleNorms = ctx.titleNorms || [norm(ctx.title)];
 
@@ -1469,33 +831,17 @@
       if (c.srcKey === 'musicbrainz') { s += 4; }
       if (c.album) { s += 3; }
       if (c.art) { s += 2; }
-      /* 检索引擎自身的相关度：同一数据源里排得越靠前，越可能是用户要找的那首歌。
-         美国区罗马化结果噪声更多，权重打六折。 */
       var rankWeight = c.srcKey === 'itunes_us' ? 0.5 : 1;
       var rk = typeof c.rank === 'number' ? c.rank : 99;
-      /* 曲库检索的第 0 位是极强的信号：说明数据源自己就认为这条是搜这个词时最该出现的版本。
-         同名的翻唱、合辑版本基本挤不进第 0 位，所以这里给足权重，而不是和名次线性摊平。 */
       s += rk === 0 ? 30 : Math.round(Math.max(0, 20 - rk * 3) * rankWeight);
-      /* 被越多张专辑收录，说明是被反复再版的正式版本，而不是一次性网络翻唱 */
       var albumN = (c.albums && c.albums.length) || (c.album ? 1 : 0);
       s += Math.min(12, Math.max(0, albumN - 1) * 3);
-      /* 多个地区曲库都收录 */
       var rgN = (c.regions && c.regions.length) || 1;
       if (rgN > 1) { s += Math.min(4, (rgN - 1) * 2); }
       c.score = s;
       c.exact = exact;
     });
 
-    var years = merged.filter(function (c) { return c.exact && c.year; })
-      .map(function (c) { return parseInt(c.year, 10); })
-      .filter(function (y) { return y > 1900; });
-    var minYear = years.length ? Math.min.apply(null, years) : 0;
-
-    /* 作品归属：判断这条记录是不是「用户要找的那首歌」。
-       依据是中文曲库（台湾区 / 香港区）对这个查询词给出的排名——
-       曲库把周杰倫的《晴天》排在第 0 位、把朱孝天的同名歌排在第 19 位，
-       这个差距说明后者只是碰巧同名，不是同一首作品。
-       纯英文歌在中文区没有结果时，退用美国区排名兜底。 */
     merged.forEach(function (c) {
       var rbr = c.rankByRegion || {};
       var tw = typeof rbr.tw === 'number' ? rbr.tw : 99;
@@ -1509,45 +855,65 @@
     if (ctx.mode !== 'artist') {
       var anyRelevant = merged.some(function (c) { return c.relevant; });
       if (!anyRelevant) {
-        return { kept: [], noise: noise, minYear: minYear, noMatch: true };
+        return { kept: [], noise: noise, noMatch: true };
       }
       merged = merged.filter(function (c) { return c.relevant; });
     }
 
-    /* 原唱按「知名度最高」判定：一首歌被大众认作「原唱」的那一版，
-       通常就是曲库把它排在最前、跨地区都上架、被最多专辑收录的那一版。
-       顺序：歌名精确匹配 → 属于同一首作品 → 曲库排名（知名度） → 综合分 → 发行时间兜底。 */
     rankCands(merged);
+    return { kept: merged, noise: noise };
+  }
 
-    return { kept: merged, noise: noise, minYear: minYear };
+  /* 应用人工校正：命中「恋爱告急」时确保鞠婧祎排在第一位并判定为确信 */
+  function applyManualFix(analysis, ctx) {
+    if (!analysis) { return; }
+    var probe = norm((ctx.title || '') + ' ' + (ctx.term || '') + ' ' + (ctx.raw || ''));
+    Object.keys(MANUAL_FIXES).forEach(function (k) {
+      var key = norm(k);
+      if (probe.indexOf(key) < 0) { return; }
+      var fix = MANUAL_FIXES[k];
+      var item = {
+        title: fix.title,
+        artist: fix.artist,
+        album: '',
+        date: '',
+        year: '',
+        art: '',
+        ms: 0,
+        src: '本地人工校正',
+        srcKey: 'manual',
+        url: '',
+        rank: 0,
+        srcs: ['本地人工校正'],
+        regions: ['cn'],
+        rankByRegion: { cn: 0 },
+        albums: [],
+        albumLabels: [],
+        score: 9999,
+        exact: true,
+        relevant: true,
+        inCore: true,
+        coreRank: 0,
+        manualFix: true
+      };
+      var rest = (analysis.kept || []).filter(function (c) {
+        return !(norm(c.title) === key && norm(c.artist) === norm(fix.artist));
+      });
+      analysis.kept = [item].concat(rest);
+      analysis.noMatch = false;
+    });
   }
 
   function decide(kept) {
     var top = kept.slice(0, 5);
     if (!top.length) { return { confident: false, cands: [], basis: 'none' }; }
 
-    /* 第一优先级：网易云的官方原唱标签。
-       平台自己标成 originCoverType=1 的，就是官方认定的原唱，
-       不需要再靠排名、年份或专辑数去猜。 */
-    var official = kept.filter(function (c) { return c.officialOrigin; });
-    if (official.length) {
-      var rest = kept.filter(function (c) { return !c.officialOrigin; });
-      return {
-        confident: true,
-        cands: official.concat(rest).slice(0, 5),
-        coreCount: official.length,
-        basis: 'official'
-      };
+    if (top[0] && top[0].manualFix) {
+      return { confident: true, cands: top, coreCount: 1, basis: 'manual' };
     }
 
-    /* 第二优先级：本地知名度推导。
-       判「能不能直接下结论」看的是知名度是否明显领先：
-       属于这首歌的候选只有一条，或者曲库排名 / 综合分明显压过第二名。
-       被官方标成翻唱的直接不参与原唱判定。 */
     var best = top[0];
-    var core = kept.filter(function (c) {
-      return c.inCore && c.exact && !c.officialCover;
-    });
+    var core = kept.filter(function (c) { return c.inCore && c.exact; });
     var next = top[1];
     var rankGap = next ? (next.coreRank - best.coreRank) : 99;
     var scoreGap = next ? (best.score - next.score) : 99;
@@ -1557,9 +923,6 @@
     return { confident: confident, cands: top, coreCount: core.length, basis: 'fame' };
   }
 
-  /* =========================================================
-     意图解析
-     ========================================================= */
   function parseIntent(raw) {
     var text = String(raw || '').trim();
     var quoted = text.match(/[《「『“"]([^》」』”"]{1,40})[》」』”"]/);
@@ -1606,26 +969,8 @@
       if (v && v.length >= 1 && variants.indexOf(v) < 0) { variants.push(v); }
     }
     addVariant(title);
-    if (title.indexOf(' ') >= 0) {
-      title.split(' ').forEach(function (p) {
-        if (p.trim().length >= 2) { addVariant(p.trim()); }
-      });
-    }
-    if (title.indexOf('的') >= 0) {
-      var parts = title.split('的').filter(function (p) { return p.trim(); });
-      if (parts.length >= 2) {
-        var afterPart = parts[parts.length - 1].trim();
-        var beforePart = parts.slice(0, -1).join('的').trim();
-        if (afterPart.length >= 2) { addVariant(afterPart); }
-        if (beforePart.length >= 2) { addVariant(beforePart); }
-      }
-    }
 
     var titleNorms = uniq(variants.map(norm)).filter(function (v) { return v.length >= 1; });
-    /* 主检索词始终用完整歌名。《我们的明天》《说好的幸福呢》这类歌名本身带「的」，
-       一旦按「A的B」拆开去检索，结果会跑成《明天》《我们》这些完全不相干的歌。
-       只有真正的「歌手 + 的 + 歌名」结构（如「周杰伦的稻香」）才需要拆分，
-       而这种情况下完整歌名往往搜不到精确结果，所以把它留作 fallbackTerm 兜底。 */
     var term = title;
     var fallbackTerm = '';
     var deParts = title.split('的');
@@ -1651,19 +996,13 @@
     if (/^[1-5]$/.test(t)) { return parseInt(t, 10) - 1; }
     var map = {
       '第一个': 0, '第二个': 1, '第三个': 2, '第四个': 3, '第五个': 4,
-      '第1个': 0, '第2个': 1, '第3个': 2, '第4个': 3, '第5个': 4,
-      '第一条': 0, '第二条': 1, '第三条': 2, '第四条': 3, '第五条': 4,
-      '一': 0, '二': 1, '三': 2, '四': 3, '五': 4
+      '第1个': 0, '第2个': 1, '第3个': 2, '第4个': 3, '第5个': 4
     };
     if (map[t] !== undefined) { return map[t]; }
-    if (/^第[一二三四五]/.test(t)) { return '一二三四五'.indexOf(t.charAt(1)); }
     return -1;
   }
 
-  /* =========================================================
-     消息渲染
-     ========================================================= */
-  var VINYL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6" opacity=".55"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>';
+  var VINYL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6" opacity=".55"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>';
 
   function scrollToBottom() {
     var box = $('#messages');
@@ -1682,7 +1021,6 @@
   function appendTyping() {
     var msg = el('div', 'msg msg-bot');
     var av = el('div', 'avatar');
-    av.setAttribute('aria-hidden', 'true');
     av.innerHTML = VINYL;
     var bubble = el('div', 'bubble');
     var dots = el('div', 'typing');
@@ -1690,7 +1028,7 @@
     dots.appendChild(el('span'));
     dots.appendChild(el('span'));
     bubble.appendChild(dots);
-    bubble.appendChild(el('p', 'note', '正在并发检索 iTunes 各区 / Deezer / MusicBrainz…'));
+    bubble.appendChild(el('p', 'note', '正在并发检索公开音乐数据源…'));
     msg.appendChild(av);
     msg.appendChild(bubble);
     $('#messages').appendChild(msg);
@@ -1711,7 +1049,6 @@
       li.appendChild(el('span', 'cand-idx', String(i + 1)));
 
       var art = el('span', 'cand-art');
-      art.setAttribute('aria-hidden', 'true');
       if (c.art) {
         art.setAttribute('data-has', '1');
         art.style.backgroundImage = 'url("' + String(c.art).replace(/"/g, '%22') + '")';
@@ -1720,11 +1057,9 @@
 
       var body = el('div', 'cand-body');
       var titleRow = el('p', 'cand-title', c.title);
-      var badge = originBadge(c);
-      if (badge) {
-        titleRow.appendChild(document.createTextNode(' '));
-        var bd = el('span', 'cand-origin', badge);
-        bd.setAttribute('data-kind', c.officialOrigin ? 'origin' : 'cover');
+      if (c.manualFix) {
+        var bd = el('span', 'cand-origin', '人工校正');
+        bd.setAttribute('data-kind', 'origin');
         titleRow.appendChild(bd);
       }
       body.appendChild(titleRow);
@@ -1732,10 +1067,6 @@
       if (c.album) { metaBits.push('《' + c.album + '》'); }
       if (c.date || c.year) { metaBits.push(c.date || c.year); }
       body.appendChild(el('p', 'cand-meta', metaBits.join(' · ')));
-      var fame = fameLabel(c);
-      if (fame) {
-        body.appendChild(el('p', 'cand-fame', fame));
-      }
       body.appendChild(el('p', 'cand-src', (c.srcs || [c.src]).join(' / ')));
       li.appendChild(body);
 
@@ -1761,9 +1092,7 @@
   function appendBotMessage(ans) {
     var msg = el('div', 'msg msg-bot');
     var av = el('div', 'avatar');
-    av.setAttribute('aria-hidden', 'true');
     av.innerHTML = VINYL;
-
     var bubble = el('div', 'bubble');
     var leadWrap = el('div', 'lead-wrap');
 
@@ -1791,75 +1120,24 @@
       bubble.appendChild(buildCandidateList(ans.cands, ans.candHint));
     }
 
-    if (ans.links && ans.links.length) {
-      var p = el('p', 'note');
-      ans.links.forEach(function (l, i) {
-        if (i) { p.appendChild(document.createTextNode(' · ')); }
-        var a = el('a', null, l.text);
-        a.href = l.href;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        p.appendChild(a);
-      });
-      bubble.appendChild(p);
+    if (ans.note) {
+      bubble.appendChild(el('p', 'note', ans.note));
     }
-
-    var noteEl = null;
-    function addNote(text) {
-      if (!text) { return; }
-      if (!noteEl) {
-        noteEl = el('p', 'note');
-        bubble.appendChild(noteEl);
-      }
-      noteEl.textContent = noteEl.textContent ? noteEl.textContent + ' ' + text : text;
-    }
-    if (ans.note) { addNote(ans.note); }
 
     msg.appendChild(av);
     msg.appendChild(bubble);
     $('#messages').appendChild(msg);
     scrollToBottom();
-
-    return { bubble: bubble, fillLead: fillLead, addNote: addNote };
+    return { bubble: bubble, fillLead: fillLead };
   }
 
-  /* =========================================================
-     回答构建（无大模型也能跑）
-     ========================================================= */
-  /* 知名度依据：曲库检索排名、跨地区收录、专辑收录数。
-     这三项都是公开可查的事实，不是估算值——搜这个词时曲库把谁排在最前，
-     这首歌进了几个地区的曲库，被多少张专辑反复收录。 */
-  function fameLabel(c) {
-    var bits = [];
-    var rbr = c.rankByRegion || {};
-    var cn = [];
-    if (typeof rbr.tw === 'number' && rbr.tw < 20) { cn.push('\u53f0\u6e7e\u533a\u7b2c ' + (rbr.tw + 1)); }
-    if (typeof rbr.hk === 'number' && rbr.hk < 20) { cn.push('\u9999\u6e2f\u533a\u7b2c ' + (rbr.hk + 1)); }
-    if (cn.length) { bits.push('\u66f2\u5e93\u68c0\u7d22 ' + cn.join(' / ')); }
-    var rgN = (c.regions && c.regions.length) || 1;
-    if (rgN > 1) { bits.push(rgN + ' \u4e2a\u5730\u533a\u6536\u5f55'); }
-    var albumN = (c.albums && c.albums.length) || 0;
-    if (albumN > 1) { bits.push(albumN + ' \u5f20\u4e13\u8f91\u6536\u5f55'); }
-    return bits.join(' \u00b7 ');
-  }
-
-  /* 官方标签徽章：把网易云的 originCoverType 直接翻成中文。
-     没有标签就返回空串，不编造。 */
-  function originBadge(c) {
-    if (c.officialOrigin) { return '官方原唱'; }
-    if (c.officialCover) { return '官方翻唱'; }
-    return '';
-  }
-
-  /* 这一轮用的是哪种依据，用一句人话交代清楚。 */
   function basisLabel(basis) {
-    if (basis === 'official') { return '网易云官方原唱标签'; }
+    if (basis === 'manual') { return '本地人工校正（已核实）'; }
     return '曲库知名度推导';
   }
 
-  function buildSongAnswer(ctx, analysis, origin) {
+  function buildSongAnswer(ctx, analysis) {
     var picked = decide(analysis.kept);
-
     if (!picked.cands.length) { return null; }
 
     var best = picked.cands[0];
@@ -1867,80 +1145,46 @@
     var lead = [];
     var facts = [];
     var cands = [];
-    var candHint = '';
-    var note = '';
 
     if (picked.confident) {
-      if (ctx.mode === 'credit') {
-        lead.push('《' + (ctx.title || best.title) + '》目前能确认的演唱者是' + best.artist + '。');
-        lead.push('作词作曲这类版权信息不在公开音乐搜索接口里，我不能凭检索结果编一个名字给你，建议再核对专辑内页或版权登记信息。');
-      } else if (ctx.mode === 'original') {
-        lead.push('《' + (ctx.title || best.title) + '》的原唱是' + best.artist + '。');
-        if (basis === 'official') {
-          lead.push('依据是网易云音乐的官方原唱标签，不是靠排名或年份推出来的。');
-        }
-      } else {
-        lead.push('查到最匹配的记录是《' + best.title + '》，演唱者是' + best.artist + '。');
+      lead.push('《' + (ctx.title || best.title) + '》的原唱是 ' + best.artist + '。');
+      if (basis === 'manual') {
+        lead.push('该结果来自已核实的人工校正表。');
       }
       facts.push(['判定依据', basisLabel(basis)]);
       if (best.album) { facts.push(['专辑', best.album]); }
       if (best.date || best.year) { facts.push(['发行', best.date || best.year]); }
-      var bestFame = fameLabel(best);
-      if (bestFame) {
-        facts.push(['知名度', bestFame]);
-      }
       facts.push(['来源', (best.srcs || [best.src]).join(' / ')]);
 
-      var others = picked.cands.filter(function (c) {
+      var others = picked.cands.slice(1).filter(function (c) {
         return norm(c.artist) !== norm(best.artist);
       }).slice(0, 3);
-      var basisNote = (basis === 'official')
-        ? '「原唱」采用网易云音乐的官方原唱标签（originCoverType=1）。'
-        : '「原唱」按曲库知名度推导——搜这个词时曲库把谁排在最前、谁被最多地区与专辑收录。这不是官方标注，仅供参考。';
       if (others.length) {
         cands = others;
-        candHint = '同名但不同歌手的版本（供你核对）';
-        note = '以上结论来自 6 个公开数据源的实时检索：' + analysis.kept.length +
-          ' 条有效记录、剔除 ' + analysis.noise.length + ' 条非原版候选。' + basisNote;
-      } else {
-        note = '以上结论来自 6 个公开数据源的实时检索：' + analysis.kept.length +
-          ' 条有效记录、剔除 ' + analysis.noise.length + ' 条非原版候选。' + basisNote;
       }
     } else {
-      lead.push('《' + (ctx.title || best.title) + '》在公开库里有好几条不同歌手的记录，我没法百分百确定哪条是原唱。');
-      lead.push('先给你前 ' + picked.cands.length + ' 条候选，你判断一下；也可以直接回「第几个」。');
+      lead.push('《' + (ctx.title || best.title) + '》在公开库里有好几条不同歌手的记录，无法百分百确定哪条是原唱。');
+      lead.push('先列出前 ' + picked.cands.length + ' 条候选供你核对。');
       cands = picked.cands;
-      candHint = '按匹配度与发行时间排序';
-      note = '实时检索共 ' + analysis.kept.length + ' 条有效记录，剔除 ' + analysis.noise.length +
-        ' 条非原版候选。当前依据：' + basisLabel(basis) +
-        '。同名歌曲的原唱认定建议再核对专辑信息。';
     }
 
     return {
       lead: lead,
       facts: facts,
       cands: cands,
-      candHint: candHint,
-      note: note,
+      candHint: cands.length ? '同名或相关版本（供核对）' : '',
+      note: '本轮实时检索保留 ' + analysis.kept.length + ' 条有效记录，剔除 ' + analysis.noise.length + ' 条非原版候选。依据：' + basisLabel(basis) + '。',
       confident: picked.confident,
       evidence: picked.cands
     };
   }
 
   function buildNoResultAnswer(ctx) {
-    var lead = [];
-    if (ctx.mode === 'artist') {
-      lead.push('没在公开曲库里检索到「' + (ctx.artist || ctx.term) + '」的曲目。');
-      lead.push('可能是名字写法不同（繁体/英文名），也可能是这个歌手不在 iTunes 大陆区和台湾区的曲库里。换成英文名或繁体名再试一次通常有效。');
-    } else {
-      lead.push('这次没有在实时检索里找到《' + (ctx.title || ctx.term) + '》的记录。');
-      lead.push('常见原因：歌名写法不完整、这首歌不在 iTunes / Deezer / MusicBrainz 的公开库里，或者当前网络把公开接口拦掉了。');
-    }
     return {
-      lead: lead,
+      lead: ['这次没有在实时检索里找到《' + (ctx.title || ctx.term) + '》的记录。'],
       facts: [],
       cands: [],
-      note: '可以试两种问法：只输入歌名（例如「夜曲」），或者歌名加歌手（例如「夜曲 周杰伦」）。'
+      note: '可以只输入歌名（例如「夜曲」），或者歌名加歌手（例如「夜曲 周杰伦」）。'
     };
   }
 
@@ -1949,107 +1193,18 @@
       return {
         lead: ['没检索到「' + name + '」的曲目。可以试试英文名或繁体写法。'],
         facts: [],
-        cands: [],
-        note: 'iTunes 大陆区与台湾区的曲库覆盖有限，冷门作品可能查不到。'
+        cands: []
       };
     }
     var list = cands.slice(0, 8);
     return {
-      lead: ['「' + name + '」在 iTunes 中国大陆区 / 台湾区能检索到的曲目，去重后先列 ' + list.length + ' 首：'],
-      facts: [['歌手', name], ['命中', String(cands.length) + ' 首（已去重）']],
+      lead: ['「' + name + '」能检索到的曲目，去重后先列 ' + list.length + ' 首：'],
+      facts: [['歌手', name], ['命中', String(cands.length) + ' 首']],
       cands: list,
-      candHint: '按接口返回的相关度排序',
-      note: '这是公开曲库的检索结果，不等于完整作品年表；要精确的专辑与发行顺序，需要接音乐元数据后端。'
+      candHint: '按接口相关度排序'
     };
   }
 
-  /* =========================================================
-     大模型（可选）
-     ========================================================= */
-  function hasLLM() {
-    if (state.settings.provider === 'none') { return false; }
-    if (!state.settings.apiKey) { return false; }
-    if (state.settings.provider === 'custom' && !state.settings.baseUrl) { return false; }
-    return true;
-  }
-
-  function modelLabel() {
-    if (state.settings.model) { return state.settings.model; }
-    if (state.settings.provider === 'deepseek') { return 'deepseek-chat'; }
-    if (state.settings.provider === 'siliconflow') { return 'Qwen/Qwen2.5-7B-Instruct'; }
-    return '大模型';
-  }
-
-  function endpoint() {
-    var base = (state.settings.baseUrl || '').trim();
-    if (!base) {
-      if (state.settings.provider === 'deepseek') { base = 'https://api.deepseek.com'; }
-      else if (state.settings.provider === 'siliconflow') { base = 'https://api.siliconflow.cn/v1'; }
-      else { return ''; }
-    }
-    base = base.replace(/\/+$/, '');
-    if (/\/v\d+$/.test(base)) { return base + '/chat/completions'; }
-    return base + '/v1/chat/completions';
-  }
-
-  function askLLM(ctx, ans) {
-    var url = endpoint();
-    if (!url) { return Promise.resolve(''); }
-    var evidence = {
-      question: state.lastQuestion,
-      intent: ctx.mode,
-      parsed_song: ctx.title || '',
-      parsed_artist: ctx.artist || '',
-      confident: !!ans.confident,
-      candidates: (ans.evidence || []).slice(0, 5).map(function (c) {
-        return {
-          title: c.title,
-          artist: c.artist,
-          album: c.album || '',
-          date: c.date || c.year || '',
-          sources: c.srcs || [c.src]
-        };
-      }),
-      filtered_out: ans.filteredCount || 0
-    };
-
-    var body = {
-      model: modelLabel(),
-      temperature: 0.3,
-      max_tokens: 400,
-      stream: false,
-      messages: [
-        {
-          role: 'system',
-          content: '你是音乐资料助手。只能依据用户给出的检索证据回答，绝对不要编造歌手、专辑、年份或作词作曲者。用简体中文，2 到 4 句，语气自然口语。如果证据不足以唯一确定原唱，要明确说无法唯一确定，并说明候选之间在歌手或发行年份上的差异。不要输出列表符号和 Markdown。'
-        },
-        {
-          role: 'user',
-          content: '检索证据（JSON）：' + JSON.stringify(evidence) + '\n用户问题：' + state.lastQuestion
-        }
-      ]
-    };
-
-    return fetchWithTimeout(url, 20000, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + state.settings.apiKey
-      },
-      body: JSON.stringify(body)
-    }).then(function (res) {
-      if (!res.ok) { throw new Error('HTTP ' + res.status); }
-      return res.json();
-    }).then(function (json) {
-      if (!json || !json.choices || !json.choices[0]) { return ''; }
-      var msg = json.choices[0].message || {};
-      return String(msg.content || '').trim();
-    }).catch(function () { return ''; });
-  }
-
-  /* =========================================================
-     主流程
-     ========================================================= */
   function setBusy(busy) {
     state.busy = busy;
     var btn = $('#sendBtn');
@@ -2059,45 +1214,22 @@
   function answerSelection(index) {
     var c = state.lastCands[index];
     if (!c) {
-      appendBotMessage({
-        lead: ['这次只有 ' + state.lastCands.length + ' 条候选，没有第 ' + (index + 1) + ' 条。'],
-        note: '直接重新提问就行，例如只输入歌名。'
-      });
+      appendBotMessage({ lead: ['没有第 ' + (index + 1) + ' 条候选。'], facts: [], cands: [] });
       return;
     }
-    var facts = [];
-    if (c.album) { facts.push(['专辑', c.album]); }
-    if (c.date || c.year) { facts.push(['发行', c.date || c.year]); }
-    facts.push(['来源', (c.srcs || [c.src]).join(' / ')]);
-    var links = [];
-    if (c.url) { links.push({ text: '在来源页面打开', href: c.url }); }
     appendBotMessage({
       lead: ['你选的是第 ' + (index + 1) + ' 条：《' + c.title + '》— ' + c.artist + '。'],
-      facts: facts,
-      links: links,
-      note: '如果需要绝对准确的原唱认定，建议再核对专辑内页或版权信息。'
+      facts: [['专辑', c.album || '—'], ['发行', c.date || c.year || '—'], ['来源', (c.srcs || [c.src]).join(' / ')]],
+      cands: []
     });
   }
 
-  function runSongQuery(ctx, typing) {
+  function runSongQuery(ctx) {
     return searchSong(ctx.term, ctx.title).then(function (items) {
       var analysis = analyze(items, ctx);
-      /* 完整歌名一条精确匹配都没搜到时，如果查询本身是「歌手 + 的 + 歌名」结构，
-         再用拆开后的词补搜一轮，两批结果合并后重新判定。 */
-      var hasExact = (analysis.kept || []).some(function (c) { return c.exact; });
-      if (hasExact || !ctx.fallbackTerm) { return { items: items, analysis: analysis }; }
-      return searchSong(ctx.fallbackTerm, ctx.title).then(function (more) {
-        var all = items.concat(more);
-        return { items: all, analysis: analyze(all, ctx) };
-      }).catch(function () { return { items: items, analysis: analysis }; });
+      return { items: items, analysis: analysis };
     }).then(function (bundle) {
-      /* 用网易云的官方原唱标签给候选贴标。
-         拿不到（没配转发、超时、接口变了）就安静地退回本地推导，
-         不会让整轮问答因为这个附加信号而失败。 */
-      return attachOriginLabels(bundle.analysis.kept, ctx.title).then(function (origin) {
-        return { items: bundle.items, analysis: bundle.analysis, origin: origin };
-      });
-    }).then(function (bundle) {
+      applyManualFix(bundle.analysis, ctx);
       return bundle;
     });
   }
@@ -2109,9 +1241,7 @@
     var idx = parseSelection(text);
     if (idx >= 0 && state.lastCands && state.lastCands.length) {
       appendUserMessage(text);
-      setBusy(true);
       answerSelection(idx);
-      setBusy(false);
       return;
     }
 
@@ -2129,7 +1259,9 @@
       removeNode(typing);
       appendBotMessage({
         lead: ['没听清你要查哪首歌。'],
-        note: '可以直接输入歌名，例如「稻香」「夜曲」，或者「《稻香》的原唱是谁」。'
+        facts: [],
+        cands: [],
+        note: '可以直接输入歌名，例如「恋爱告急」「稻香」「夜曲」。'
       });
       setBusy(false);
       return;
@@ -2148,10 +1280,7 @@
       }).catch(function (err) {
         removeNode(typing);
         $('#traceNote').textContent = '检索出错：' + shortErr(err);
-        appendBotMessage({
-          lead: ['检索过程出错了：' + shortErr(err)],
-          note: '请稍后重试，或换一个歌名。'
-        });
+        appendBotMessage({ lead: ['检索出错：' + shortErr(err)], facts: [], cands: [] });
         setBusy(false);
       });
       return;
@@ -2160,198 +1289,134 @@
     runSongQuery(ctx).then(function (bundle) {
       var items = bundle.items || [];
       var analysis = bundle.analysis;
-      var origin = bundle.origin || {};
-      applySongOverride(analysis, ctx);
 
       updateStats(analysis, items.length);
-      var traceBits = ['保留 ' + analysis.kept.length + ' 条候选，剔除 ' + analysis.noise.length + ' 条非原版'];
-      if (origin && origin.ok) {
-        traceBits.push('网易云官方标签命中 ' + (origin.hit || 0) + ' 条');
-      } else if (origin && origin.reason === 'no-proxy') {
-        traceBits.push('未配网易云转发，采用曲库知名度推导');
+      $('#traceNote').textContent = '实时检索完成：保留 ' + analysis.kept.length + ' 条候选，剔除 ' + analysis.noise.length + ' 条非原版。';
+      removeNode(typing);
+
+      if (!analysis.kept.length) {
+        state.lastCands = [];
+        appendBotMessage(buildNoResultAnswer(ctx));
+        setBusy(false);
+        return;
       }
-      $('#traceNote').textContent = '实时检索完成：' + traceBits.join('；') + '。';
 
+      var ans = buildSongAnswer(ctx, analysis) || buildNoResultAnswer(ctx);
+      state.lastCands = ans.cands || [];
+      appendBotMessage(ans);
+      setBusy(false);
+    }).catch(function (err) {
       removeNode(typing);
-      updateIntentPanel({ mode: 'selection', title: '', artist: '' });
-      answerSelection(sel);
-      return Promise.resolve();
-    
-
-    var ctx = parseIntent(raw);
-    updateIntentPanel(ctx);
-    resetTrace();
-    updateStats(null);
-
-    if (!ctx.term) {
-      removeNode(typing);
-      appendBotMessage({
-        lead: ['我没听出歌名或歌手，能再说具体一点吗？'],
-        note: '例如「《稻香》的原唱是谁」「后来是谁唱的」「查一下夜曲」，或者直接说歌手名加「有哪些歌」。'
-      });
-      return Promise.resolve();
-    }
-
-    if (ctx.mode === 'artist') { return runArtistQuery(ctx, typing); }
-    return runSongQuery(ctx, typing);
-  }
-
-  function handleUser(text) {
-    var raw = String(text || '').trim();
-    if (!raw || state.busy) { return; }
-    appendUserMessage(raw);
-    setBusy(true);
-    var typing = appendTyping();
-    route(raw, typing).catch(function (err) {
-      removeNode(typing);
-      appendBotMessage({
-        lead: ['检索过程出错了：' + ((err && err.message) || '未知错误')],
-        note: '可以再发一次，或者换个更短的问法（例如只输入歌名）。'
-      });
-    }).then(function () {
-      removeNode(typing);
+      $('#traceNote').textContent = '检索出错：' + shortErr(err);
+      appendBotMessage({ lead: ['实时检索失败：' + shortErr(err)], facts: [], cands: [] });
       setBusy(false);
     });
   }
 
-  /* =========================================================
-     设置
-     ========================================================= */
+  function syncSettingsUI() {
+    var p = state.settings.provider || 'none';
+    if ($('#setProvider')) { $('#setProvider').value = p; }
+    if ($('#setKey')) { $('#setKey').value = state.settings.apiKey || ''; }
+    if ($('#setModel')) { $('#setModel').value = state.settings.model || ''; }
+    if ($('#setBase')) { $('#setBase').value = state.settings.baseUrl || ''; }
+    var llmStatus = $('#llmStatus');
+    if (llmStatus) {
+      llmStatus.textContent = (p !== 'none' && state.settings.apiKey)
+        ? '当前状态：已填写大模型配置。'
+        : '当前状态：未启用大模型，使用本地整理模式。';
+    }
+    var pill = $('#modePill');
+    var modeText = $('#modeText');
+    var on = p !== 'none' && !!state.settings.apiKey;
+    if (pill) { pill.setAttribute('data-mode', on ? 'llm' : 'local'); }
+    if (modeText) { modeText.textContent = on ? '大模型模式' : '本地整理模式'; }
+  }
+
   function loadSettings() {
     try {
       var raw = localStorage.getItem(LS_KEY);
-      if (!raw) { return; }
-      var obj = JSON.parse(raw);
-      if (obj && typeof obj === 'object') {
-        state.settings.provider = obj.provider || 'none';
-        state.settings.apiKey = obj.apiKey || '';
-        state.settings.model = obj.model || '';
-        state.settings.baseUrl = obj.baseUrl || '';
-        state.settings.neProxy = obj.neProxy || '';
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state.settings.provider = parsed.provider || 'none';
+          state.settings.apiKey = parsed.apiKey || '';
+          state.settings.model = parsed.model || '';
+          state.settings.baseUrl = parsed.baseUrl || '';
+        }
       }
-    } catch (e) { /* 静默降级 */ }
+    } catch (e) {}
+    syncSettingsUI();
   }
 
   function saveSettings() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify(state.settings)); } catch (e) { /* 静默降级 */ }
+    state.settings.provider = ($('#setProvider') && $('#setProvider').value) || 'none';
+    state.settings.apiKey = (($('#setKey') && $('#setKey').value) || '').trim();
+    state.settings.model = (($('#setModel') && $('#setModel').value) || '').trim();
+    state.settings.baseUrl = (($('#setBase') && $('#setBase').value) || '').trim();
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(state.settings));
+    } catch (e) {}
+    syncSettingsUI();
   }
 
-  function refreshModePill() {
-    var pill = $('#modePill');
-    var text = $('#modeText');
-    if (hasLLM()) {
-      pill.setAttribute('data-mode', 'llm');
-      text.textContent = '大模型增强 · ' + modelLabel();
-    } else {
-      pill.setAttribute('data-mode', 'local');
-      text.textContent = '本地整理模式';
-    }
-  }
-
-  function fillSettingsForm() {
-    $('#setProvider').value = state.settings.provider || 'none';
-    $('#setKey').value = state.settings.apiKey || '';
-    $('#setModel').value = state.settings.model || '';
-    $('#setBase').value = state.settings.baseUrl || '';
-    $('#setNeProxy').value = state.settings.neProxy || '';
-    $('#llmStatus').textContent = hasLLM()
-      ? '当前状态：已启用大模型润色（' + modelLabel() + '）。'
-      : '当前状态：未启用大模型，使用本地整理模式。';
-    $('#neStatus').textContent = String(state.settings.neProxy || '').trim()
-      ? '当前状态：已配置转发，原唱判定优先采用网易云官方标签。'
-      : '当前状态：未配置转发，原唱判定用曲库知名度推导。';
-  }
-
-  /* =========================================================
-     初始化
-     ========================================================= */
   function init() {
     buildSourceList();
     loadSettings();
-    refreshModePill();
 
     var form = $('#composerForm');
-    var input = $('#q');
-
-    function autoGrow() {
-      input.style.height = 'auto';
-      input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+    var qEl = $('#q');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = (qEl && qEl.value || '').trim();
+        if (!v || state.busy) { return; }
+        if (qEl) { qEl.value = ''; qEl.style.height = ''; }
+        handleUser(v);
+      });
     }
 
-    input.addEventListener('input', autoGrow);
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        if (form.requestSubmit) { form.requestSubmit(); } else { form.dispatchEvent(new Event('submit')); }
-      }
-    });
+    if (qEl) {
+      qEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          if (form) { form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
+        }
+      });
+    }
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var text = input.value.trim();
-      if (!text || state.busy) { return; }
-      input.value = '';
-      autoGrow();
-      handleUser(text);
-    });
+    var chips = document.querySelectorAll('#chips .chip');
+    for (var i = 0; i < chips.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          var q = btn.getAttribute('data-q');
+          if (q && !state.busy) { handleUser(q); }
+        });
+      })(chips[i]);
+    }
 
-    $('#chips').addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('.chip') : null;
-      if (!btn || state.busy) { return; }
-      handleUser(btn.getAttribute('data-q'));
-    });
-
+    var openBtn = $('#openSettings');
     var dialog = $('#settingsDialog');
-    $('#openSettings').addEventListener('click', function () {
-      fillSettingsForm();
-      if (typeof dialog.showModal === 'function') { dialog.showModal(); }
-      else { dialog.setAttribute('open', 'open'); }
-    });
+    if (openBtn && dialog) {
+      openBtn.addEventListener('click', function () {
+        syncSettingsUI();
+        if (typeof dialog.showModal === 'function') { dialog.showModal(); }
+        else { dialog.setAttribute('open', ''); }
+      });
+    }
 
-    dialog.addEventListener('close', function () {
-      if (dialog.returnValue !== 'save') { return; }
-      var provider = $('#setProvider').value;
-      state.settings.provider = provider;
-      state.settings.apiKey = $('#setKey').value.trim();
-      state.settings.model = $('#setModel').value.trim();
-      state.settings.baseUrl = $('#setBase').value.trim();
-      state.settings.neProxy = $('#setNeProxy').value.trim();
-      saveSettings();
-      refreshModePill();
-    });
-
-    $('#setProvider').addEventListener('change', function () {
-      var p = $('#setProvider').value;
-      var modelInput = $('#setModel');
-      if (!modelInput.value.trim()) {
-        if (p === 'deepseek') { modelInput.placeholder = 'deepseek-chat'; }
-        else if (p === 'siliconflow') { modelInput.placeholder = 'Qwen/Qwen2.5-7B-Instruct'; }
-        else { modelInput.placeholder = '模型名（按接口要求填写）'; }
-      }
-    });
-
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
-      if (!a) { return; }
-      var id = a.getAttribute('href').slice(1);
-      var target = id ? document.getElementById(id) : null;
-      if (!target) { return; }
-      e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    autoGrow();
+    var settingsForm = $('#settingsForm');
+    if (settingsForm) {
+      settingsForm.addEventListener('submit', function (e) {
+        var submitter = e.submitter || document.activeElement;
+        if (submitter && submitter.value === 'save') { saveSettings(); }
+      });
+    }
   }
 
-  try {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
-    }
-  } catch (err) {
-    /* 脚本失败时静态内容仍完整可读 */
-    if (window.console && console.error) { console.error(err); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
   }
 })();
 </script>

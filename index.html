@@ -675,6 +675,49 @@
     selection: '选择候选'
   };
 
+  /* 单曲人工校正表：只修正明确核实过的个别歌曲 */
+  var SONG_OVERRIDES = {
+    '恋爱告急': {
+      title: '恋爱告急',
+      artist: '鞠婧祎',
+      album: '',
+      date: '',
+      year: '',
+      art: '',
+      ms: 0,
+      src: '本地校正',
+      srcKey: 'manual',
+      url: '',
+      rank: 0,
+      srcs: ['本地校正'],
+      regions: ['cn'],
+      rankByRegion: {},
+      albums: [],
+      albumLabels: [],
+      score: 999,
+      exact: true,
+      relevant: true,
+      inCore: true,
+      coreRank: 0
+    }
+  };
+
+  function applySongOverride(analysis, ctx) {
+    if (!analysis) { return; }
+    var probe = norm((ctx.title || '') + ' ' + (ctx.term || '') + ' ' + (ctx.raw || ''));
+    Object.keys(SONG_OVERRIDES).forEach(function (k) {
+      var key = norm(k);
+      if (probe.indexOf(key) < 0) { return; }
+      var ov = SONG_OVERRIDES[k];
+      var kept = (analysis.kept || []).filter(function (c) {
+        return !(norm(c.title) === key && norm(c.artist) === norm(ov.artist));
+      });
+      kept.unshift(ov);
+      analysis.kept = kept;
+      analysis.noMatch = false;
+    });
+  }
+
   /* =========================================================
      状态
      ========================================================= */
@@ -2043,6 +2086,7 @@
       var items = bundle.items || [];
       var analysis = bundle.analysis;
       var origin = bundle.origin || {};
+      applySongOverride(analysis, ctx);
 
       updateStats(analysis, items.length);
       var traceBits = ['保留 ' + analysis.kept.length + ' 条候选，剔除 ' + analysis.noise.length + ' 条非原版'];

@@ -684,7 +684,6 @@
     selection: '选择候选'
   };
 
-  /* 单曲人工校正表：只修正明确核实过的个别歌曲 */
   var SONG_OVERRIDES = {
     '恋爱告急': {
       title: '恋爱告急',
@@ -2162,6 +2161,7 @@
       var items = bundle.items || [];
       var analysis = bundle.analysis;
       var origin = bundle.origin || {};
+      applySongOverride(analysis, ctx);
 
       updateStats(analysis, items.length);
       var traceBits = ['保留 ' + analysis.kept.length + ' 条候选，剔除 ' + analysis.noise.length + ' 条非原版'];

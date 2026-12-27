@@ -314,7 +314,6 @@
     artist: '查歌手作品'
   };
 
-  /* 已核实的官方原唱信息 */
   var MANUAL_FIXES = {
     '恋爱告急': {
       title: '恋爱告急',
@@ -1071,7 +1070,7 @@
       }
       body.appendChild(titleRow);
       var metaBits = [c.artist || '未知歌手'];
-      if (c.album) { metaBits.push('《' + c.album.replace(/^《|》$/g, '') + '》'); }
+      if (c.album) { metaBits.push('《' + String(c.album).replace(/^《|》$/g, '') + '》'); }
       if (c.date || c.year) { metaBits.push(c.date || c.year); }
       body.appendChild(el('p', 'cand-meta', metaBits.join(' · ')));
       body.appendChild(el('p', 'cand-src', (c.srcs || [c.src]).join(' / ')));
